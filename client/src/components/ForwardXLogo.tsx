@@ -13,7 +13,7 @@ interface ForwardXLogoProps {
 export function ForwardXLogo({
   size = 28,
   className,
-  alt = "ForwardX",
+  alt = "MiMiX",
   src,
   markOnly = false,
 }: ForwardXLogoProps) {
@@ -65,15 +65,15 @@ export function ForwardXLogo({
         />
       )}
 
-      {/* Modern stylized F & X Forward glyph */}
+      {/* MiMiX monogram */}
       <g filter="url(#forwardx-glow)">
-        {/* Main "F" spine and upper arm */}
+        {/* M */}
         <path
           d={FORWARDX_LOGO.body}
           fill="#ffffff"
         />
 
-        {/* Dynamic Forward Chevron (X forward arm) */}
+        {/* X */}
         <path
           d={FORWARDX_LOGO.chevron}
           fill="url(#forwardx-chevron-accent)"

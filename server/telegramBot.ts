@@ -283,7 +283,6 @@ export const TELEGRAM_BOT_COMMANDS: TelegramBotCommand[] = [
   { command: "users", description: "管理员用户管理" },
   { command: "reset", description: "管理员重置用户流量" },
   { command: "renew", description: "管理员续期用户套餐" },
-  { command: "updatepanel", description: "管理员更新面板（需确认）" },
   { command: "updateagent", description: "管理员更新 Agent（需确认）" },
   { command: "help", description: "查看帮助" },
 ];
@@ -800,7 +799,7 @@ async function ensureTelegramIdentity(message: TelegramMessage) {
 
 function helpText(bound: boolean, isAdmin = false) {
   const base = [
-    "ForwardX 通知机器人",
+    "MiMiX 通知机器人",
     "",
     bound
       ? "可用命令："
@@ -823,7 +822,6 @@ function helpText(bound: boolean, isAdmin = false) {
       "/users - 查看用户管理",
       "/reset 用户ID - 重置用户流量",
       "/renew 用户ID - 续期用户一个月",
-      "/updatepanel - 检查并更新面板（60 秒限流）",
       "/updateagent - 检查并更新 Agent（60 秒限流）",
     );
   }
@@ -883,7 +881,7 @@ async function sendBindPrompt(chatId: number | string) {
     [
       "<b>绑定通知机器人</b>",
       "",
-      "当前通知机器人 尚未绑定 ForwardX 账户。",
+      "当前通知机器人 尚未绑定 MiMiX 账户。",
       "请先在网页面板的个人菜单里点击通知机器人绑定生成绑定码，然后点击下面按钮并发送绑定码。",
     ].join("\n"),
     bindPromptKeyboard(),
@@ -1142,7 +1140,7 @@ function ruleListBackKeyboard(page = 0): InlineKeyboardMarkup {
 }
 
 function menuText(user: any) {
-  const title = user?.role === "admin" ? "ForwardX 管理菜单" : "ForwardX 用户菜单";
+  const title = user?.role === "admin" ? "MiMiX 管理菜单" : "MiMiX 用户菜单";
   return [
     `<b>${escapeHtml(title)}</b>`,
     "",
@@ -1439,7 +1437,7 @@ async function handleBind(message: TelegramMessage, code: string) {
   }, normalized);
   await sendMessage(
     message.chat.id,
-    `已绑定到 ForwardX 账户：<b>${escapeHtml(user.name || user.username)}</b>\n之后可以使用 /usage、/rules 和功能菜单。`,
+    `已绑定到 MiMiX 账户：<b>${escapeHtml(user.name || user.username)}</b>\n之后可以使用 /usage、/rules 和功能菜单。`,
   );
   const boundUser = await db.getUserById(user.id);
   if (boundUser) await sendMainMenu(message.chat.id, boundUser);
@@ -1448,11 +1446,11 @@ async function handleBind(message: TelegramMessage, code: string) {
 async function handleMobileLoginStart(message: TelegramMessage, code: string, user: any | null | undefined) {
   const normalized = code.trim().toUpperCase();
   if (!hasMobileTelegramLoginChallenge(normalized)) {
-    await sendMessage(message.chat.id, "登录请求已过期，请回到 ForwardX 重新发起。");
+    await sendMessage(message.chat.id, "登录请求已过期，请回到 MiMiX 重新发起。");
     return;
   }
   if (!user) {
-    await sendMessage(message.chat.id, "当前通知机器人 未绑定任何 ForwardX 账户，请先使用账号密码登录后绑定通知机器人。", bindPromptKeyboard());
+    await sendMessage(message.chat.id, "当前通知机器人 未绑定任何 MiMiX 账户，请先使用账号密码登录后绑定通知机器人。", bindPromptKeyboard());
     return;
   }
   if ((user as any).accountEnabled === false) {
@@ -1462,7 +1460,7 @@ async function handleMobileLoginStart(message: TelegramMessage, code: string, us
   await sendMessage(
     message.chat.id,
     [
-      "<b>ForwardX 登录确认</b>",
+      "<b>MiMiX 登录确认</b>",
       "",
       `将登录账户：<b>${escapeHtml(user.name || user.username)}</b>`,
       "如果这是你本人操作，请点击下方按钮确认。登录请求 5 分钟内有效。",
@@ -1474,7 +1472,7 @@ async function handleMobileLoginStart(message: TelegramMessage, code: string, us
 async function confirmMobileLogin(chatId: number | string, messageId: number | string, code: string, user: any) {
   const normalized = code.trim().toUpperCase();
   if (!hasMobileTelegramLoginChallenge(normalized)) {
-    await editMessage(chatId, messageId, "登录请求已过期，请回到 ForwardX 重新发起。");
+    await editMessage(chatId, messageId, "登录请求已过期，请回到 MiMiX 重新发起。");
     return;
   }
   if ((user as any).accountEnabled === false) {
@@ -1482,7 +1480,7 @@ async function confirmMobileLogin(chatId: number | string, messageId: number | s
     return;
   }
   await db.createTelegramLoginCode(user.id, normalized, new Date(Date.now() + LOGIN_CODE_TTL_MS));
-  await editMessage(chatId, messageId, "登录已确认，请返回 ForwardX。");
+  await editMessage(chatId, messageId, "登录已确认，请返回 MiMiX。");
   deleteMessageLater(chatId, messageId, LOGIN_SUCCESS_MESSAGE_DELETE_MS);
 }
 
@@ -4830,7 +4828,7 @@ async function handleWebApp(message: TelegramMessage, user?: any | null) {
   await sendMessage(
     message.chat.id,
     [
-      "<b>ForwardX WebApp</b>",
+      "<b>MiMiX WebApp</b>",
       "",
       user
         ? "点击下方按钮可在 Telegram 内打开面板，已绑定账号会自动登录。"
@@ -4884,7 +4882,7 @@ async function handleUpdatePanel(message: TelegramMessage, user: any) {
   const currentVersion = String(info.currentVersion || APP_VERSION).trim() || APP_VERSION;
   const latestVersion = String(info.latestVersion || "").trim();
   if (!latestVersion) {
-    await sendMessage(message.chat.id, "暂时未获取到最新面板版本，请稍后重试。");
+    await sendMessage(message.chat.id, "MiMiX 由管理员在服务器上手动部署。");
     return;
   }
   if (!info.hasUpdate) {
@@ -5201,7 +5199,7 @@ async function handleCallback(query: TelegramCallbackQuery) {
     return;
   }
   if (!user) {
-    await editMessage(chatId, messageId, "当前通知机器人 尚未绑定 ForwardX 账户。请先完成绑定。", bindPromptKeyboard());
+    await editMessage(chatId, messageId, "当前通知机器人 尚未绑定 MiMiX 账户。请先完成绑定。", bindPromptKeyboard());
     return;
   }
   if ((user as any).accountEnabled === false) {
@@ -5686,7 +5684,7 @@ async function processTelegramUpdate(update: TelegramUpdate) {
   // the Discord gateway applies to guild channels.
   const chatType = update.message?.chat.type || update.callback_query?.message?.chat.type;
   if (!isDiscordBotContext() && chatType && chatType !== "private") {
-    const notice = "为保护账号安全，请在与机器人的私聊中使用 ForwardX 指令。";
+    const notice = "为保护账号安全，请在与机器人的私聊中使用 MiMiX 指令。";
     if (update.callback_query) await answerCallback(update.callback_query.id, notice).catch(() => undefined);
     else if (update.message?.text?.trim().startsWith("/")) await sendMessage(update.message.chat.id, notice).catch(() => undefined);
     return;

@@ -2,9 +2,7 @@ import { useEffect, useLayoutEffect, useState, type ComponentType } from "react"
 import { useLocation } from "wouter";
 import { t } from "@/i18n";
 import { mobileAuth } from "@/lib/mobileAuth";
-import { readSiteBranding } from "@/lib/siteBranding";
 import { trpc } from "@/lib/trpc";
-import { ForwardXLogo } from "./ForwardXLogo";
 import { RoutePageError, useRouteModule } from "./RoutePage";
 
 type EntryPage = "Login" | "PublicHome";
@@ -38,10 +36,8 @@ export default function PublicEntryRoute({ login, authPending }: { login: boolea
 
   if (canShow && snapshot.status === "error") return <RoutePageError retry={() => void resource.load()} />;
   if (!view) {
-    const branding = readSiteBranding();
     return (
       <main role="status" className="flex min-h-svh flex-col items-center justify-center gap-3 px-4 text-sm text-muted-foreground">
-        <ForwardXLogo size={36} alt={branding.siteTitle} src={branding.siteLogoDataUrl} />
         <span>{t("加载中")}</span>
       </main>
     );

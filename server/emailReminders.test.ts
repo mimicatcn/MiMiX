@@ -70,7 +70,7 @@ test("sweep reminds users once a day and sends admins one digest", async () => {
   assert.deepEqual(sent.map((mail) => mail.to), ["alice@example.com", "root@example.com"]);
   assert.match(sent[0].text || "", /将在 3 天内到期/);
   const digest = sent[1];
-  assert.equal(digest.subject, "ForwardX 用户提醒：1 位即将到期，1 位流量不足");
+  assert.equal(digest.subject, "MiMiX 用户提醒：1 位即将到期，1 位流量不足");
   assert.match(digest.text || "", /alice <alice@example\.com>：3 天内到期/);
   assert.match(digest.text || "", /bob：剩余约 10%［未填写邮箱，未通知本人］/);
   assert.doesNotMatch(digest.text || "", /carol|dave/);
@@ -132,5 +132,5 @@ test("a plan that just expired reads as expired in both mails", async () => {
   await runEmailReminderSweep(deps);
   assert.match(sent[0].text || "", /套餐已到期/);
   assert.match(sent[1].text || "", /zed <zed@example\.com>：已到期/);
-  assert.equal(buildAdminReminderDigest([{ kind: "traffic", user: list[0], outcome: "sent", leftPercent: 5 }]).subject, "ForwardX 用户提醒：1 位流量不足");
+  assert.equal(buildAdminReminderDigest([{ kind: "traffic", user: list[0], outcome: "sent", leftPercent: 5 }]).subject, "MiMiX 用户提醒：1 位流量不足");
 });

@@ -349,9 +349,9 @@ export default function Setup() {
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="self-end"><LanguageSelector setup onLanguageChange={() => refreshLanguage(value => value + 1)} /></div>
         <div className="text-center">
-          <ForwardXLogo size={56} className="mx-auto" alt="ForwardX" />
+          <ForwardXLogo size={56} className="mx-auto" alt="MiMiX" />
 
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight">{translateText("ForwardX 首次部署")}</h1>
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight">{translateText("MiMiX 首次部署")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{translateText("按步骤完成数据库初始化、旧面板迁移和管理员配置。")}</p>
         </div>
 
@@ -574,7 +574,7 @@ export default function Setup() {
                           onClick={async () => {
                             if (await confirmDialog({
                               title: translateText("清空面板数据"),
-                              description: translateText("确定要清空当前数据库中的 ForwardX 面板数据，并作为新面板重新初始化吗？此操作不可撤销。"),
+                              description: translateText("确定要清空当前数据库中的 MiMiX 面板数据，并作为新面板重新初始化吗？此操作不可撤销。"),
                               confirmText: translateText("清空"),
                               tone: "destructive",
                             })) {

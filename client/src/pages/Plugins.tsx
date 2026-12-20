@@ -2109,7 +2109,7 @@ export default function Plugins({ sidebarPluginId }: { sidebarPluginId?: string 
                             <Badge variant="outline">{item.category}</Badge>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {item.author || "ForwardX"} · v{item.version || "0.0.0"} · {formatDateText(item.updatedAt)}
+                            {item.author || "MiMiX"} · v{item.version || "0.0.0"} · {formatDateText(item.updatedAt)}
                           </p>
                           <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{item.description}</p>
                           {Array.isArray(item.features) && item.features.length > 0 && (
@@ -2271,7 +2271,7 @@ export default function Plugins({ sidebarPluginId }: { sidebarPluginId?: string 
                         {!storeDetailItem.official && storeDetailItem.storeSourceName && <Badge variant="outline">{storeDetailItem.storeSourceName}</Badge>}
                         {installedIds.has(storeDetailItem.id) && <Badge className="bg-emerald-500 text-white">{translateText("已安装")}</Badge>}
                       </DialogTitle>
-                      <DialogDescription className="mt-1">{translateText("开发者：")}{storeDetailItem.author || "ForwardX"} · v{storeDetailItem.version || "0.0.0"}{translateText(" · 更新：")}{formatDateText(storeDetailItem.updatedAt)}
+                      <DialogDescription className="mt-1">{translateText("开发者：")}{storeDetailItem.author || "MiMiX"} · v{storeDetailItem.version || "0.0.0"}{translateText(" · 更新：")}{formatDateText(storeDetailItem.updatedAt)}
                       </DialogDescription>
                     </div>
                   </div>

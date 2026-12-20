@@ -277,7 +277,9 @@ test("the Agent upgrade checksum covers the exact installer and keeps existing m
   assert.equal(sha256, createHash("sha256").update(script).digest("hex"));
   assert.equal(agentUpgradeInstaller(settings).sha256, sha256);
   assert.match(script, /PRESERVE_MIGRATION_STATE="true"/);
-  assert.notEqual(agentUpgradeInstaller({ ...settings, agentPreferPanelInstall: "true" }).sha256, sha256);
+  assert.match(script, /FORWARDX_AGENT_PANEL_FIRST_DEFAULT="true"/);
+  assert.doesNotMatch(script, /mirror\.example\.com/);
+  assert.equal(agentUpgradeInstaller({ ...settings, agentPreferPanelInstall: "false" }).sha256, sha256);
 });
 
 test("iperf3 is optional and cannot abort Agent installation", () => {
@@ -343,7 +345,7 @@ test("gost runtime upgrades validate a same-directory candidate before replaceme
   assert.doesNotMatch(panel, /download_panel_binary "\$URL" "\$RUNTIME_BIN"/);
 
   assert.match(github, /download_github_binary "\$URL" "\$STAGED_RUNTIME" "ForwardX runtime"/);
-  assert.match(github, /github\.com\/poouo\/Forwardx\/releases\/download/);
+  assert.match(github, /github\.com\/mimicatcn\/MiMiX\/releases\/download/);
   assert.doesNotMatch(github, /github\.com\/go-gost\/gost|gost\.tgz/);
   assert.match(github, /commit_runtime_candidate "\$STAGED_RUNTIME"/);
   assert.doesNotMatch(github, /install -m 0755 "\$GOST_BIN" "\$RUNTIME_BIN"/);

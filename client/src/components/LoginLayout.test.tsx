@@ -7,7 +7,7 @@ import { LoginLayout } from "./LoginLayout";
 import { loginContentMotion } from "@/lib/loginTransition";
 import { getLanguagePreference, initializeLanguage, setLanguagePreference } from "@/i18n";
 
-test("login layout localizes both modes and preserves a single custom brand", async () => {
+test("login layout localizes both modes and uses only the centered authentication window", async () => {
   const previous = getLanguagePreference();
   try {
     for (const language of ["zh-CN", "en"] as const) {
@@ -18,7 +18,7 @@ test("login layout localizes both modes and preserves a single custom brand", as
           subtitle="Account access" toolbar={<button>Theme</button>}>
           <form><label htmlFor="email">Email</label><input id="email" /><button type="submit">Continue</button></form>
         </LoginLayout></Router>);
-        assert.equal((html.match(/<img\b/g) || []).length, 1);
+        assert.doesNotMatch(html, /<header|<aside|<footer|<img\b|Light-ZZ|>Theme</);
         assert.equal((html.match(/<h1\b/g) || []).length, 1);
         assert.match(html, /aria-labelledby="auth-login-title"/);
         assert.doesNotMatch(html, /auth-login-mode-switch/);
@@ -26,7 +26,7 @@ test("login layout localizes both modes and preserves a single custom brand", as
         assert.doesNotMatch(html, /min-h-\[470px\]|min-h-\[660px\]|NETWORK CONSOLE/);
         if (language === "en") {
           assert.doesNotMatch(html, /\p{Script=Han}/u);
-          assert.match(html, /Every route, in reach/);
+          assert.doesNotMatch(html, /Every route, in reach/);
           assert.ok(html.includes(mode === "login" ? "Welcome Back" : "Create Account"));
         } else assert.ok(html.includes(mode === "login" ? "欢迎回来" : "创建账号"));
       }
@@ -54,7 +54,8 @@ test("auth layout supports narrow screens, theme colors, keyboard access and red
   for (const control of ["handleLogin", "handleRegister", "handleVerifyTwoFactorLogin", "GoogleLoginButton", "ImageCaptchaField", "handleMobileTelegramLogin", "setShowPanelSettings"]) assert.ok(page.includes(control));
   assert.match(page, /publicInfo\?\.siteLogoDataUrl/);
   assert.match(page, /if \(!registrationEnabled\)/);
-  assert.match(page, /没有账号？点击注册/);
+  assert.doesNotMatch(page, /没有账号？点击注册/);
+  assert.match(page, /setPasswordRecoveryOpen\(true\)/);
   assert.match(page, /已有账号？返回登录/);
   assert.doesNotMatch(layout, /auth-login-mode-switch|onModeChange/);
   assert.match(page, /loginContentMotion\(!!reduceMotion\)/);

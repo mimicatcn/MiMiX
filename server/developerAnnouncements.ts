@@ -4,7 +4,7 @@ import { githubDownloadCandidates, type GithubAcceleratorConfig } from "../share
 import { getSetting, getSettings, setSetting } from "./repositories/settingsRepository";
 import { withKeyedTaskLock } from "./keyedTaskLock";
 
-export const DEVELOPER_ANNOUNCEMENT_URL = "https://raw.githubusercontent.com/poouo/Forwardx/main/announcements/developer.json";
+export const DEVELOPER_ANNOUNCEMENT_URL = "https://raw.githubusercontent.com/mimicatcn/MiMiX/main/announcements/developer.json";
 const MAX_FEED_BYTES = 128 * 1024;
 const MAX_STALE_MS = 24 * 60 * 60_000;
 
@@ -71,10 +71,6 @@ export function createDeveloperAnnouncementCache(options: {
   };
 }
 
-const feed = createDeveloperAnnouncementCache({ accelerator: async () => {
-  const settings = await getSettings(["githubAcceleratorEnabled", "githubAcceleratorUrl"]);
-  return { enabled: settings.githubAcceleratorEnabled === "true", url: settings.githubAcceleratorUrl };
-} });
 const readSettingsKey = (userId: number) => `developer-announcements-read:${userId}`;
 function parseReadKeys(raw: string | null) {
   if (!raw || raw.length > 30000) return [] as string[];
@@ -83,11 +79,9 @@ function parseReadKeys(raw: string | null) {
     return Array.isArray(values) ? values.filter((key): key is string => developerAnnouncementReadKeySchema.safeParse(key).success).slice(-200) : [];
   } catch { return []; }
 }
-export async function getUnreadDeveloperAnnouncement(userId: number, installedVersion: string) {
-  const items = eligibleDeveloperAnnouncements(await feed.get(), installedVersion);
-  if (!items.length) return null;
-  const read = new Set(parseReadKeys(await getSetting(readSettingsKey(userId))));
-  return items.find(item => !read.has(developerAnnouncementReadKey(item))) ?? null;
+export async function getUnreadDeveloperAnnouncement(userId: number, installedVersion: string): Promise<DeveloperAnnouncement | null> {
+  // The local announcement service remains available without contacting a publisher.
+  return null;
 }
 export async function dismissDeveloperAnnouncement(userId: number, readKey: string) {
   developerAnnouncementReadKeySchema.parse(readKey);

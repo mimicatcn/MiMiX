@@ -42,17 +42,21 @@ test("account documentation has canonical payment and billing navigation", () =>
   for (const file of pages) assert.ok(!read(file).includes("ui-review.md"), file);
 });
 
-test("both READMEs document current deployment, proxy and recovery entry points", () => {
-  for (const [file, language] of [["README.md", "zh-CN"], ["README.en.md", "en"]]) {
+test("both READMEs link the license and describe the independent deployment", () => {
+  for (const file of ["README.md", "README.en.md"]) {
     const text = read(file);
-    for (const installer of ["install-panel-docker.sh", "install-panel-local.sh"]) {
-      assert.match(text, new RegExp(`${installer.replace(/\./g, "\\.")} \\| bash -s -- install --language ${language}`));
+    assert.match(text, /^# MiMiX/);
+    for (const target of ["LICENSE", "NOTICE.md", "THIRD_PARTY_NOTICES.md"]) {
+      assert.ok(text.includes("(" + target + ")"));
     }
-    for (const required of ["fwxm panel status", "fwxm panel restart", "fwxm panel reset-admin", "fwxm agent status", "fwxm agent restart", "fwxm agent proxy off", "proxyUrl", "socks5h://", "--proxy", "pnpm dev:panel"]) {
-      assert.ok(text.includes(required), `${file}: missing ${required}`);
-    }
-    assert.doesNotMatch(text, /选择[“"]自动[”"]|Select Automatic/);
+    assert.doesNotMatch(text, /install-panel-.*\.sh|t\.me\//);
   }
+  const build = read("README.md");
+  assert.match(build, /docker build --build-arg VITE_MIMIX_REVISION/);
+  assert.match(build, /docs\/guide\/upgrade-backup\.md/);
+  const upgrade = read("docs/guide/upgrade-backup.md");
+  assert.match(upgrade, /sha256sum -c mimix\.sha256/);
+  assert.match(upgrade, /docker load -i mimix\.tar\.gz/);
 });
 
 test("deployment pages link to SSH management and the proxy guide remains discoverable", () => {

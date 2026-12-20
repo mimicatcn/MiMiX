@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/poouo/Forwardx/forwardx-fxp/internal/v3"
+	"github.com/mimicatcn/MiMiX/forwardx-fxp/internal/v3"
 )
 
 // Helpers use real loopback TCP and only ForwardX code, never inspected samples.

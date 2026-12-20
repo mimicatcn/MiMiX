@@ -80,22 +80,13 @@ test("host services and SMTP reserve only a compact column for ports", () => {
   assert.match(smtp, /grid-cols-\[minmax\(0,1fr\)_6rem\]/);
 });
 
-test("upgrade cards respond to their own width rather than the two-column page viewport", () => {
+test("MiMiX contact links stack on small screens and keep long URLs inside the card", () => {
   const settings = source("pages/Settings.tsx");
-  const upgrade = settings.slice(settings.indexOf("{/* 版本升级 */}"), settings.indexOf('translateText("GitHub 下载加速")'));
-  const versions = upgrade.slice(0, upgrade.indexOf("{updateInfo?.error"));
-  assert.match(upgrade, /@container\/panel-upgrade min-w-0/);
-  assert.match(versions, /@min-\[20rem\]\/panel-upgrade:grid-cols-2/);
-  assert.match(versions, /@min-\[38rem\]\/panel-upgrade:grid-cols-/);
-  assert.match(versions, /col-span-full flex min-w-0[\s\S]*@min-\[38rem\]\/panel-upgrade:col-span-1/);
-  assert.doesNotMatch(versions, /\blg:grid-cols-/);
-  assert.equal((versions.match(/mt-1 break-all font-mono text-sm/g) || []).length, 2);
-  assert.match(versions, /updateAutoCheckMutation\.mutateAsync/);
-  assert.match(upgrade, /<Badge className="w-fit shrink-0 whitespace-nowrap">/);
-  assert.match(upgrade, /className=\{`w-fit shrink-0 whitespace-nowrap/);
-  assert.equal((upgrade.match(/flex min-w-0 flex-\[1_1_14rem\] items-start gap-3/g) || []).length, 2);
-  assert.match(upgrade, /grid-cols-\[repeat\(auto-fit,minmax\(min\(100%,7rem\),1fr\)\)\]/);
-  assert.doesNotMatch(upgrade.slice(upgrade.indexOf("<CardContent")), /sm:flex-row|sm:grid-cols-4/);
+  const card = settings.slice(settings.indexOf("<GoogleLoginSettingsCard />"));
+  assert.match(card, /grid gap-3 md:grid-cols-3/);
+  assert.match(card, /flex min-w-0 items-center justify-between/);
+  assert.match(card, /truncate font-mono text-xs/);
+  assert.doesNotMatch(settings, /panel-upgrade|updateAutoCheckMutation|showDockerUpgradeScript/);
 });
 
 test("settings action headers do not turn a desktop flex basis into empty height on mobile", () => {
@@ -126,7 +117,7 @@ test("long dialogs keep their actions visible and give their form body a shrinka
   assert.match(shared, /overflow-x-hidden overflow-y-auto overscroll-contain/);
   for (const [path, start, end] of [
     ["pages/Plugins.tsx", '{actionInputDialog?.description && (', '<DialogFooter className="gap-2 border-t'],
-    ["pages/Settings.tsx", 'open={customSidebarDialogOpen}', 'htmlFor="custom-sidebar-name"'],
+    ["pages/SettingsPersonalization.tsx", 'open={customSidebarDialogOpen}', 'htmlFor="custom-sidebar-name"'],
   ]) {
     const body = section(path, start, end);
     assert.match(body, /min-h-0 flex-1[^\"]*overflow-y-auto overscroll-contain/);
@@ -168,7 +159,7 @@ test("latency headings and controls occupy separate rows in narrow panels", () =
   assert.match(html, /@container\/latency-header/);
   assert.match(html, /@min-\[40rem\]\/latency-header:grid-cols-\[minmax\(0,1fr\)_auto\]/);
   assert.match(html, /data-latency-controls="true"[^>]*flex-wrap/);
-  for (const path of ["components/hosts/HostProbeServiceLatencyDialog.tsx", "components/rules/TcpingDetailDialog.tsx", "pages/ForwardGroups.tsx", "pages/Tunnels.tsx"]) {
+  for (const path of ["components/hosts/HostProbeServiceLatencyDialog.tsx", "components/rules/TcpingDetailDialog.tsx", "pages/ForwardGroups.tsx", "pages/TunnelDiagnostics.tsx"]) {
     assert.match(source(path), /<LatencyChartDialogHeader/);
     assert.doesNotMatch(source(path), /flex flex-col gap-2 pr-9 sm:flex-row/);
   }

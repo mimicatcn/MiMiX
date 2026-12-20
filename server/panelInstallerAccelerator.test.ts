@@ -320,8 +320,8 @@ latest_release_version
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout.trim(), "9.8.7");
     assert.deepEqual(result.calls, [
-      "https://mirror.example.com/https://api.github.com/repos/poouo/Forwardx/releases/latest",
-      "https://api.github.com/repos/poouo/Forwardx/releases/latest",
+      "https://mirror.example.com/https://api.github.com/repos/mimicatcn/MiMiX/releases/latest",
+      "https://api.github.com/repos/mimicatcn/MiMiX/releases/latest",
     ]);
     assert.match(result.stderr, /falling back to GitHub/);
   }
@@ -359,7 +359,7 @@ curl() {
     *) printf '000'; return 22 ;;
   esac
 }
-code="$(download_github_archive 'https://github.com/poouo/Forwardx/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz' "$OUTPUT_FILE" 9.8.7)"
+code="$(download_github_archive 'https://github.com/mimicatcn/MiMiX/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz' "$OUTPUT_FILE" 9.8.7)"
 printf 'CODE=%s\\n' "$code"
 `,
   });
@@ -367,9 +367,9 @@ printf 'CODE=%s\\n' "$code"
   assert.equal(result.stdout.trim(), "CODE=200");
   assert.notEqual(result.output, "<html>mirror error</html>");
   assert.deepEqual(result.calls, [
-    "https://github.com/poouo/Forwardx/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz.sha256",
-    "https://mirror.example.com/https://github.com/poouo/Forwardx/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz",
-    "https://github.com/poouo/Forwardx/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz",
+    "https://github.com/mimicatcn/MiMiX/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz.sha256",
+    "https://mirror.example.com/https://github.com/mimicatcn/MiMiX/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz",
+    "https://github.com/mimicatcn/MiMiX/releases/download/v9.8.7/forwardx-panel-v9.8.7.tar.gz",
   ]);
   assert.match(result.stderr, /invalid-archive/);
 });

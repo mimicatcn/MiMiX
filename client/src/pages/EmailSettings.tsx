@@ -233,7 +233,7 @@ export function EmailSettingsContent() {
           <div className="grid gap-4 md:grid-cols-[1fr_260px]">
             <div className="space-y-2">
               <Label>{translateText("发件邮箱")}</Label>
-              <Input value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} placeholder="ForwardX <noreply@example.com>" />
+              <Input value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} placeholder="MiMiX <noreply@example.com>" />
             </div>
             <div className="space-y-2">
               <Label>{translateText("连接加密")}</Label>

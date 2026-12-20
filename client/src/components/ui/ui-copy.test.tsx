@@ -194,7 +194,7 @@ test("destructive and security warnings are preserved; no global CSS hides descr
   assert.match(css, /\.pearl-page-header[^}]*background: transparent; box-shadow: none/s);
 });
 
-test("Google login settings precede the final contact card without duplication", () => {
+test("Google login settings precede the final source card without duplication", () => {
   const settings = readFileSync("client/src/pages/Settings.tsx", "utf8");
   const systemTab = settings.match(/<TabsContent value="system"[^>]*>([\s\S]*?)<\/TabsContent>/)?.[1] || "";
   assert.match(systemTab, /<SystemInfoSection \/>/);
@@ -202,8 +202,8 @@ test("Google login settings precede the final contact card without duplication",
   assert.equal((settings.match(/<GoogleLoginSettingsCard \/>/g) || []).length, 1);
   const section = settings.slice(settings.indexOf("function SystemInfoSection("));
   const google = section.indexOf("<GoogleLoginSettingsCard />");
-  const contact = section.indexOf('translateText("开源与联系")');
-  assert.ok(google >= 0 && contact > google);
+  const source = section.indexOf('href={mimixSourceUrl}');
+  assert.ok(google >= 0 && source > google);
 });
 
 test("financial status badges and positive balances adapt to dark mode", () => {

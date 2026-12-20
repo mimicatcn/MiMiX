@@ -1229,7 +1229,7 @@ export default function AffiliatesPage({ admin = false }: { admin?: boolean }) {
               {t(
                 admin
                   ? "管理邀请关系、返佣结算和提现审核。"
-                  : "邀请好友使用 ForwardX，获得套餐订单返佣。",
+                  : "邀请好友使用 MiMiX，获得套餐订单返佣。",
               )}
             </p>
           </div>

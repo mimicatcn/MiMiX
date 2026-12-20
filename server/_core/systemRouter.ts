@@ -127,16 +127,18 @@ export {
  *   - settings：登录后只读访问/管理员可写的系统设置
  */
 
-export const REPO_URL = "https://github.com/poouo/Forwardx";
-/** Telegram 双向消息机器人：用户可通过此反馈问题、接收补充信息 */
-export const TELEGRAM_BOT_URL = "https://t.me/miyin_private_bot";
-const ANDROID_APK_DOWNLOAD_URL =
-  `${REPO_URL}/releases/download/v${ANDROID_APK_RELEASE_VERSION}/forwardx-android-v${ANDROID_APP_VERSION}.apk`;
-const IOS_IPA_DOWNLOAD_URL =
-  `${REPO_URL}/releases/download/v${APP_VERSION}/forwardx-ios-v${IOS_APP_VERSION}-unsigned.ipa`;
+export const REPO_URL = "https://github.com/mimicatcn/MiMiX";
+// Keep the wire fields for older clients. MiMiX distributes no mobile downloads.
+export const TELEGRAM_BOT_URL = "";
+const ANDROID_APK_DOWNLOAD_URL = "";
+const IOS_IPA_DOWNLOAD_URL = "";
+function panelTitle(value?: string | null) {
+  const name = value?.trim();
+  return !name || /^forwardx$/i.test(name) ? "MiMiX" : name;
+}
 const UPDATE_CHECK_COOLDOWN_MS = 60 * 1000;
 const UPGRADE_ASSETS_PENDING_EXIT_CODE = 12;
-const DEFAULT_DOCKER_IMAGE = "ghcr.io/poouo/forwardx:latest";
+const DEFAULT_DOCKER_IMAGE = "ghcr.io/mimicatcn/mimix:latest";
 const forwardProtocolSettingsSchema = z.object(
   Object.fromEntries(
     [...FORWARD_TYPES, ...TUNNEL_PROTOCOLS].map((key) => [key, z.boolean().optional()])
@@ -175,16 +177,16 @@ function readCustomSidebarPages(all: Record<string, string | null | undefined>) 
 }
 
 function isUpdateAutoCheckEnabled(all: Record<string, string | null | undefined>) {
-  return all.updateAutoCheckEnabled !== "false";
+  return false; // MiMiX releases are deployed by the operator.
 }
 
 function githubAcceleratorSettingsFromRecord(
   all: Record<string, string | null | undefined>,
 ): GithubAcceleratorSettings {
   return {
-    enabled: all.githubAcceleratorEnabled === "true",
-    url: all.githubAcceleratorUrl ?? "",
-    panelUpdateEnabled: all.githubAcceleratorPanelUpdateEnabled === "true",
+    enabled: false,
+    url: "",
+    panelUpdateEnabled: false,
   };
 }
 
@@ -1117,7 +1119,7 @@ async function getLatestUpdateInfoCached(force = false): Promise<UpdateInfo> {
 }
 
 export async function checkPanelUpdateTask(force = false): Promise<UpdateInfo> {
-  return getLatestUpdateInfoCached(!!force);
+  return makeUpdateInfo(null, null, new Date().toISOString());
 }
 
 function appendUpgradeLog(line: string) {
@@ -1180,123 +1182,13 @@ export function getPanelUpgradeRuntimeStatus() {
     repoUrl: REPO_URL,
     update: lastUpdateInfo,
     job: upgradeJob,
-    upgradeEnabled: !!ENV.upgradeCommand.trim(),
+    upgradeEnabled: false,
     ...getDeploymentInfo(),
   };
 }
 
-async function startPanelVersionTask(targetVersionInput: string | null | undefined, mode: "upgrade" | "rollback") {
-  const accelerator = await readPanelUpdateAccelerator();
-  const command = normalizeUpgradeCommand(ENV.upgradeCommand, accelerator);
-  if (!command) {
-    console.warn(`[Upgrade] ${mode} requested but FORWARDX_UPGRADE_COMMAND is not configured`);
-    throw new Error(`未配置 FORWARDX_UPGRADE_COMMAND，当前环境只能检查版本，不能自动${mode === "rollback" ? "回退" : "升级"}`);
-  }
-  if (upgradeJob.status === "running") {
-    console.warn(`[Upgrade] ${mode} requested while another version task is running`);
-    throw new Error("已有版本任务正在执行");
-  }
-
-  const requestedVersion = String(targetVersionInput || "").trim();
-  let targetVersion = requestedVersion;
-  if (mode === "upgrade") {
-    let update = await fetchLatestUpdateInfo();
-    if (update.error && lastUpdateInfo) {
-      update = lastUpdateInfo;
-    }
-    lastUpdateInfo = update;
-    targetVersion =
-      update.latestVersion && (!requestedVersion || compareVersions(update.latestVersion, requestedVersion) >= 0)
-        ? update.latestVersion
-        : requestedVersion;
-    if (!targetVersion) throw new Error("No upgrade target version found");
-    if (compareVersions(targetVersion, APP_VERSION) <= 0) {
-      throw new Error("Already on the latest version");
-    }
-    if (update.latestVersion && compareVersions(update.latestVersion, APP_VERSION) > 0 && !update.hasUpdate) {
-      const reason = update.pendingReason || "新版本发布资产尚未构建完成，请稍后重试。";
-      setUpgradeWaitingForAssets(targetVersion, reason, mode);
-      return { success: false, targetVersion, pendingReason: reason };
-    }
-  } else {
-    targetVersion = normalizeVersion(targetVersion);
-    if (!targetVersion) throw new Error("请选择要回退的版本");
-    if (!/^\d+\.\d+\.\d+$/.test(targetVersion)) throw new Error("回退版本格式不正确");
-    if (compareVersions(targetVersion, APP_VERSION) >= 0) {
-      throw new Error("只能回退到低于当前面板的版本");
-    }
-    const rollbackInfo = await getRollbackVersionInfoCached();
-    if (!rollbackInfo.panelVersions.some((item) => normalizeVersion(item.panelVersion) === targetVersion)) {
-      throw new Error("目标版本不在最近 5 个可回退版本内，请重新获取版本列表");
-    }
-  }
-  if (!targetVersion) throw new Error("No upgrade target version found");
-  const pendingReason = await getPanelAssetsPendingReason(targetVersion, mode === "rollback" ? "回退" : "升级");
-  if (pendingReason) {
-    setUpgradeWaitingForAssets(targetVersion, pendingReason, mode);
-    return { success: false, targetVersion, pendingReason };
-  }
-  const operationText = mode === "rollback" ? "回退" : "升级";
-  console.info(`[Upgrade] Starting panel ${mode} current=v${APP_VERSION} target=${targetVersion}`);
-
-  upgradeJob = {
-    status: "running",
-    mode,
-    startedAt: new Date().toISOString(),
-    finishedAt: null,
-    targetVersion,
-    logs: [
-      `[ForwardX] Current version v${APP_VERSION}`,
-      `[ForwardX] Selected ${mode} target ${targetVersion}`,
-      `[ForwardX] Starting panel ${operationText} to ${targetVersion}`,
-    ],
-    error: null,
-  };
-  const child = spawn(command, {
-    shell: true,
-    cwd: process.cwd(),
-    env: {
-      ...process.env,
-      FORWARDX_TARGET_VERSION: targetVersion,
-      FORWARDX_CURRENT_VERSION: APP_VERSION,
-      FORWARDX_REPO_URL: REPO_URL,
-      FORWARDX_GITHUB_ACCELERATOR_URL: accelerator.enabled ? accelerator.url : "",
-    },
-    windowsHide: true,
-  });
-
-  child.stdout?.on("data", (chunk) => appendUpgradeLog(String(chunk)));
-  child.stderr?.on("data", (chunk) => appendUpgradeLog(String(chunk)));
-  child.on("error", (err) => {
-    upgradeJob.status = "error";
-    upgradeJob.error = `${err.message}. Please run the one-click script manually.`;
-    upgradeJob.finishedAt = new Date().toISOString();
-    console.error(`[Upgrade] Failed to start upgrade command: ${err.message}`);
-    appendUpgradeLog(`[ForwardX] Upgrade command failed to start: ${err.message}`);
-    appendManualUpgradeHint(accelerator);
-  });
-  child.on("close", (code) => {
-    upgradeJob.finishedAt = new Date().toISOString();
-    if (code === 0) {
-      upgradeJob.status = "success";
-      console.info(`[Upgrade] Panel ${mode} command completed target=${targetVersion}`);
-      appendUpgradeLog(`[ForwardX] Panel ${operationText} command completed. The service may be restarting, refresh the page later.`);
-    } else if (code === UPGRADE_ASSETS_PENDING_EXIT_CODE) {
-      const reason = `v${normalizeVersion(targetVersion)} 的发布资产仍在 GitHub Actions 构建或上传中，请稍后重新检查更新。`;
-      upgradeJob.status = "waiting_assets";
-      upgradeJob.error = reason;
-      console.warn(`[Upgrade] Panel upgrade assets pending target=${targetVersion} exitCode=${code}`);
-      appendUpgradeLog(`[ForwardX] ${reason}`);
-    } else {
-      upgradeJob.status = "error";
-      upgradeJob.error = `Upgrade command exited with code ${code}. Please run the one-click script manually.`;
-      console.error(`[Upgrade] Panel upgrade failed target=${targetVersion} exitCode=${code}`);
-      appendUpgradeLog(`[ForwardX] Upgrade failed, exit code: ${code}`);
-      appendManualUpgradeHint(accelerator);
-    }
-  });
-
-  return { success: true, targetVersion };
+async function startPanelVersionTask(targetVersionInput: string | null | undefined, mode: "upgrade" | "rollback"): Promise<{ success: boolean; targetVersion: string; pendingReason?: string }> {
+  throw new Error("MiMiX 由管理员手动部署，请在服务器上切换已验证的镜像。");
 }
 
 export async function startPanelUpgradeTask(targetVersionInput?: string | null) {
@@ -1312,7 +1204,7 @@ function getDeploymentInfo(accelerator?: GithubAcceleratorConfig | null): Deploy
   return {
     docker,
     dockerSocket: fs.existsSync("/var/run/docker.sock"),
-    manualUpgradeCommand: panelManualUpgradeCommand(docker ? "docker" : "local", accelerator),
+    manualUpgradeCommand: "",
   };
 }
 
@@ -1634,7 +1526,7 @@ function publicSystemSettings(all: Record<string, string | null>, activeProtocol
     iosAppVersion: IOS_APP_VERSION,
     iosIpaDownloadUrl: IOS_IPA_DOWNLOAD_URL,
     agentVersion: AGENT_VERSION,
-    siteTitle: all.siteTitle || "ForwardX",
+    siteTitle: panelTitle(all.siteTitle),
     siteLogoDataUrl: all.siteLogoDataUrl || "",
     personalizationTheme: normalizePersonalizationThemePresetId(all.personalizationTheme),
     activeTheme: activeThemeSummary(all),
@@ -1676,7 +1568,7 @@ function publicSystemSettings(all: Record<string, string | null>, activeProtocol
       url: all.githubAcceleratorUrl ?? "",
       panelUpdateEnabled: all.githubAcceleratorPanelUpdateEnabled === "true",
     },
-    agentPreferPanelInstall: all.agentPreferPanelInstall === "true",
+    agentPreferPanelInstall: true,
     database: databaseSettingsSummary(all, false),
     mysql: {
       configured: false,
@@ -1792,7 +1684,7 @@ export const systemRouter = router({
       iosAppVersion: IOS_APP_VERSION,
       iosIpaDownloadUrl: IOS_IPA_DOWNLOAD_URL,
       agentVersion: AGENT_VERSION,
-      siteTitle: all.siteTitle || "ForwardX",
+      siteTitle: panelTitle(all.siteTitle),
       siteLogoDataUrl: all.siteLogoDataUrl || "",
       personalizationTheme: normalizePersonalizationThemePresetId(all.personalizationTheme),
       activeTheme: activeThemeSummary(all),
@@ -1866,7 +1758,7 @@ export const systemRouter = router({
         url: all.githubAcceleratorUrl ?? "",
         panelUpdateEnabled: all.githubAcceleratorPanelUpdateEnabled === "true",
       },
-      agentPreferPanelInstall: all.agentPreferPanelInstall === "true",
+      agentPreferPanelInstall: true,
       database: databaseSettingsSummary(all),
       mysql: {
         configured: all.mysqlConfigured === "true",
@@ -1926,10 +1818,10 @@ export const systemRouter = router({
       },
       agentEncryption: "aes-256-ctr+hmac-sha256", // 加密方案标识
       upgrade: {
-        enabled: !!ENV.upgradeCommand.trim(),
+        enabled: false,
         docker: deploymentInfo.docker,
         dockerSocket: deploymentInfo.dockerSocket,
-        commandConfigured: !!ENV.upgradeCommand.trim(),
+        commandConfigured: false,
         manualUpgradeCommand: deploymentInfo.manualUpgradeCommand,
         autoCheckEnabled: isUpdateAutoCheckEnabled(all),
       },
@@ -2228,8 +2120,8 @@ export const systemRouter = router({
         console.info(`[Settings] multi-device login ${input.allowMultiDeviceLogin ? "enabled" : "disabled"}`);
       }
       if (input.updateAutoCheckEnabled !== undefined) {
-        await db.setSetting("updateAutoCheckEnabled", input.updateAutoCheckEnabled ? "true" : "false");
-        console.info(`[Settings] update auto check ${input.updateAutoCheckEnabled ? "enabled" : "disabled"}`);
+        await db.setSetting("updateAutoCheckEnabled", "false");
+        console.info("[Settings] update auto check disabled");
       }
       if (input.pluginsEnabled !== undefined) {
         await db.setSetting("pluginsEnabled", input.pluginsEnabled ? "true" : "false");
@@ -2849,8 +2741,8 @@ export const systemRouter = router({
     .mutation(async ({ input }) => {
       const result = await sendMail({
         to: input.to,
-        subject: "ForwardX 邮箱测试",
-        text: "这是一封 ForwardX 邮箱对接测试邮件。如果你收到此邮件，说明 SMTP 配置已生效。",
+        subject: "MiMiX 邮箱测试",
+        text: "这是一封 MiMiX 邮箱对接测试邮件。如果你收到此邮件，说明 SMTP 配置已生效。",
       });
       if (result.skipped) {
         throw new Error("邮箱服务尚未启用，请先保存邮箱设置");
@@ -2897,7 +2789,7 @@ export const systemRouter = router({
       repoUrl: REPO_URL,
       update: lastUpdateInfo,
       job: upgradeJob,
-      upgradeEnabled: !!ENV.upgradeCommand.trim(),
+      upgradeEnabled: false,
       autoCheckEnabled: isUpdateAutoCheckEnabled(all),
       githubAccelerator,
       ...deploymentInfo,

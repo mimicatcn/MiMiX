@@ -46,7 +46,7 @@ export default function HomepagePreview() {
       </div>
       {isLoading && mode !== "draft" ? null : (
         <iframe
-          title="ForwardX homepage preview"
+          title="MiMiX homepage preview"
           className="h-[calc(100svh-3rem)] w-full border-0 bg-background"
           sandbox="allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation"
           srcDoc={createHomepageDocument(html)}

@@ -42,7 +42,7 @@ export type ThemeDefinition = { manifest: ThemeManifest; css: string; revision: 
 
 export const BUILTIN_THEMES: ThemeSummary[] = PERSONALIZATION_THEME_PRESETS.map(preset => ({
   id: preset.id, name: preset.name, description: preset.description,
-  base: preset.id, version: "1.0.0", author: "ForwardX", builtin: true, revision: "builtin-v1",
+  base: preset.id, version: "1.0.0", author: "MiMiX", builtin: true, revision: "builtin-v1",
 }));
 
 /** Versioned public styling hooks; theme authors should prefer these to utility classes. */
@@ -50,7 +50,7 @@ export const THEME_PARTS = ["shell", "sidebar", "workspace", "header", "content"
 
 export function themeTemplateFiles(base: PersonalizationThemePresetId = "teal") {
   const manifest: ThemeManifest = {
-    apiVersion: 1, id: `my-${base}-theme`, name: "My ForwardX Theme", version: "1.0.0",
+    apiVersion: 1, id: `my-${base}-theme`, name: "My MiMiX Theme", version: "1.0.0",
     description: "A custom workspace theme", author: "Your name", base, stylesheet: "theme.css",
     variables: {
       light: { "--radius": "0.75rem", "--background": "#f0f6f5", "--card": "#ffffff", "--foreground": "#172a28", "--pearl-surface": "#ffffff", "--pearl-glass": "#ffffffee" },
@@ -64,7 +64,7 @@ export function themeTemplateFiles(base: PersonalizationThemePresetId = "teal") 
   };
   return {
     "theme.json": JSON.stringify(manifest, null, 2),
-    "theme.css": `/* ForwardX Theme API v1. Light/dark mode follows the panel. */
+    "theme.css": `/* MiMiX Theme API v1. Light/dark mode follows the panel. */
 [data-theme-part="card"] { border-radius: var(--radius); box-shadow: 0 6px 24px #0000000a; }
 [data-theme-part="header"] { backdrop-filter: blur(16px); }
 [data-theme-part="button"] { border-radius: 0.6rem; }

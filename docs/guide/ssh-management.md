@@ -17,7 +17,7 @@ fwxm panel
 fwxm agent
 ```
 
-尚未安装 Agent 时，也可从项目的 [Agent 入口脚本](https://github.com/poouo/Forwardx/blob/main/scripts/install-agent.sh) 打开菜单。在 Linux SSH 终端运行 `sudo bash install-agent.sh menu`，选择安装，输入面板地址和 Agent Token，并选择是否安装 Nginx、Mimic。新版安装器完成后可直接运行 `fwxm agent`。
+尚未安装 Agent 时，也可从项目的 [Agent 入口脚本](https://github.com/mimicatcn/MiMiX/blob/main/scripts/install-agent.sh) 打开菜单。在 Linux SSH 终端运行 `sudo bash install-agent.sh menu`，选择安装，输入面板地址和 Agent Token，并选择是否安装 Nginx、Mimic。新版安装器完成后可直接运行 `fwxm agent`。
 
 菜单中的 **2）运行状态** 查看当前组件，**4）重启面板或 Agent** 重启所选组件；不是同时重启两者。其他选项包括关键信息、日志、代理、升级、重装修复与卸载；仅面板菜单显示管理员密码重置。输入 `0` 退出，查看持续日志时按 Ctrl+C 结束。
 

@@ -37,7 +37,7 @@ test("custom login copy and content keep the real authentication form slot", () 
   assert.match(html, /type="submit"/);
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script/);
-  assert.match(html, /data-theme-field="site.title"/);
+  assert.doesNotMatch(html, /auth-login-visual|data-theme-field="site.title"/);
 });
 
 test("the theme field directory has translated labels", () => {

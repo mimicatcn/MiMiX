@@ -7,7 +7,7 @@ import { PANEL_UPGRADE_REFRESH_KEY, readPanelUpgradeRefresh, startPanelUpgradeRe
 test("Docker upgrade dialogs keep scripts in copy handlers and show notes through a shared dialog", () => {
   for (const [file, dialog, command] of [
     ["client/src/components/DashboardLayout.tsx", "showUpgradeDialog", "dockerUpgradeCommand"],
-    ["client/src/pages/Settings.tsx", "showDockerUpgradeScript", "dockerPanelUpgradeCommand"],
+
   ]) {
     const source = readFileSync(file, "utf8");
     const dialogStart = source.indexOf(`<Dialog open={${dialog}}`);
@@ -94,7 +94,9 @@ test("refresh session persists both deadlines and completed job identity without
 });
 
 test("upgrade status observers allow background polling and the layout handles resume events", () => {
-  for (const file of ["client/src/components/DashboardLayout.tsx", "client/src/pages/Settings.tsx"]) {
+  const settings = readFileSync("client/src/pages/Settings.tsx", "utf8");
+  assert.doesNotMatch(settings, /upgradeStatus\.useQuery|showDockerUpgradeScript|dockerPanelUpgradeCommand/);
+  for (const file of ["client/src/components/DashboardLayout.tsx"]) {
     const source = readFileSync(file, "utf8");
     const query = source.slice(source.indexOf("trpc.system.upgradeStatus.useQuery"));
     assert.match(query.slice(0, 650), /refetchIntervalInBackground: true/);

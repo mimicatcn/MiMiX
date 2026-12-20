@@ -38,11 +38,11 @@ test("runtime builds use pinned source, checksums, transparent identity and the 
   assert.match(patch, /go mod edit -replace=github\.com\/go-gost\/x=\.\/\.forwardx-gost-x/);
   assert.match(patch, /go test \.\/selector \.\/config\/parsing\/selector/);
   assert.doesNotMatch(build + bundle, /gost_\$\{GOST_VERSION\}_linux_|download_gost_runtime|upx -|openssl rand/);
-  assert.match(bundle, /bash "\$ROOT_DIR\/scripts\/fetch-runtime\.sh"/);
-  assert.doesNotMatch(bundle, /bash "\$ROOT_DIR\/scripts\/build-runtime\.sh"/);
+  assert.match(bundle, /bash "\$ROOT_DIR\/scripts\/build-runtime\.sh"/);
+  assert.doesNotMatch(bundle, /bash "\$ROOT_DIR\/scripts\/fetch-runtime\.sh"/);
   assert.equal(FORWARDX_RUNTIME_RELEASE_TAG, `runtime-v${FORWARDX_RUNTIME_VERSION}`);
   const fetch = fs.readFileSync("scripts/fetch-runtime.sh", "utf8");
-  assert.match(fetch, /github\.com\/poouo\/Forwardx\/releases\/download\/\$RELEASE_TAG/);
+  assert.match(fetch, /github\.com\/mimicatcn\/MiMiX\/releases\/download\/\$RELEASE_TAG/);
   assert.match(fetch, /sha256sum -c -/);
   assert.doesNotMatch(fetch, /go build|go-gost\/gost/);
   const release = fs.readFileSync(".github/workflows/release-agent.yml", "utf8");
@@ -86,7 +86,7 @@ test("runtime installer rejects upstream and stale builds, atomically installs b
       assert.match(result.stdout, new RegExp(expected), name);
       assert.equal(fs.readFileSync(existing, "utf8"), expected === "INSTALLED" ? branded : original, name);
       const downloads = fs.readFileSync(path.join(directory, "downloads"), "utf8");
-      assert.match(downloads, /github\.com\/poouo\/Forwardx\/releases\/download\/v2\.3\.292\/forwardx-runtime-linux-amd64/);
+      assert.match(downloads, /github\.com\/mimicatcn\/MiMiX\/releases\/download\/v2\.3\.292\/forwardx-runtime-linux-amd64/);
       assert.doesNotMatch(downloads, /go-gost\/gost/);
       assert.equal(fs.readdirSync(directory).filter(name => name.includes("candidate.")).length, 0);
     }
@@ -129,7 +129,7 @@ while [ "$#" -gt 0 ]; do
     *) shift ;;
   esac
 done
-[[ "$url" == "https://github.com/poouo/Forwardx/releases/download/${FORWARDX_RUNTIME_RELEASE_TAG}/"* ]]
+[[ "$url" == "https://github.com/mimicatcn/MiMiX/releases/download/${FORWARDX_RUNTIME_RELEASE_TAG}/"* ]]
 file="$(basename "$url")"
 [ "$file" != "$FAIL_DOWNLOAD" ] || exit 22
 cp "$TEST_DIR/fixtures/$file" "$dest"

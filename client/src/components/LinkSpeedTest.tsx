@@ -442,7 +442,7 @@ export function LinkSpeedTestButton({
               </p>
               {status.protocol === "tcp" && status.route.some((node) => node.transport === "ForwardX v2") && (
                 <p className="text-xs text-muted-foreground">
-                  {t("ForwardX V2 支持 TCP 和 UDP 测速，两种测速均通过 WireGuard 的 UDP 承载。")}
+                  {t("MiMiX V2 支持 TCP 和 UDP 测速，两种测速均通过 WireGuard 的 UDP 承载。")}
                 </p>
               )}
             </div>

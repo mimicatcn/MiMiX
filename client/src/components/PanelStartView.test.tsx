@@ -57,11 +57,11 @@ test("refresh retains full inert navigation and hides collapsed text, without da
   }
 });
 
-test("pending sidebar and header render custom branding without showing ForwardX first", () => {
+test("pending sidebar and header render custom branding without showing MiMiX first", () => {
   const html = renderToStaticMarkup(<PanelStartView branding={{ siteTitle: "Custom Panel", siteLogoDataUrl: "data:image/png;base64,dGVzdA==" }} />);
   assert.match(html, /Custom Panel/);
   assert.match(html, /src="data:image\/png;base64,dGVzdA=="/);
-  assert.doesNotMatch(html, />ForwardX<|aria-label="ForwardX"/);
+  assert.doesNotMatch(html, />MiMiX<|aria-label="MiMiX"/);
   assert.match(html, /aria-busy="true"/);
 });
 

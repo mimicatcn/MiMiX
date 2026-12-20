@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/poouo/Forwardx/forwardx-fxp/internal/v3"
+	"github.com/mimicatcn/MiMiX/forwardx-fxp/internal/v3"
 )
 
 // TestV3UsesInnerRecordLayerOnEveryTransport checks that V3 always runs the

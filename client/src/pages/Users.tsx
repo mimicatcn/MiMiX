@@ -94,6 +94,16 @@ import { useLocation } from "wouter";
 import { BILLING_DATE_TIME_FORMAT_OPTIONS, billingCalendarParts } from "@shared/billingTime";
 import { FORWARD_TYPES } from "@shared/forwardTypes";
 
+// Only an explicit edit should replace grants. A cached query may return the
+// same array when reopening a user, so never initialize a draft to an empty list.
+function usePermissionDraft(saved: number[] | undefined) {
+  const [draft, setDraft] = useState<number[] | null>(null);
+  const edit = (change: (ids: number[]) => number[]) => {
+    if (saved) setDraft(previous => change(previous ?? saved));
+  };
+  return [draft ?? saved ?? [], edit, () => setDraft(null), draft !== null] as const;
+}
+
 function formatBytes(bytes: number | string | null | undefined): string {
   const num = Number(bytes);
   if (!Number.isFinite(num) || num <= 0) return "0 GB";
@@ -155,6 +165,7 @@ function currentBillingResetDay() {
 function subscriptionStatusLabel(status?: string) {
   if (status === "active") return translateText("生效中");
   if (status === "expired") return translateText("已过期");
+  if (status === "exhausted") return translateText("流量用尽");
   if (status === "cancelled") return translateText("已取消");
   return status || "-";
 }
@@ -313,13 +324,6 @@ function UsersContent() {
   const [allowSocat, setAllowSocat] = useState(true);
   const [allowGost, setAllowGost] = useState(true);
 
-  // Agent 权限
-  const [allowedHostIds, setAllowedHostIds] = useState<number[]>([]);
-  const [allowedForwardGroupIds, setAllowedForwardGroupIds] = useState<number[]>([]);
-  const [allowedTunnelIds, setAllowedTunnelIds] = useState<number[]>([]);
-  const [trafficBillingHostIds, setTrafficBillingHostIds] = useState<number[]>([]);
-  const [trafficBillingTunnelIds, setTrafficBillingTunnelIds] = useState<number[]>([]);
-  const [trafficBillingForwardGroupIds, setTrafficBillingForwardGroupIds] = useState<number[]>([]);
   const [addAllowedHostId, setAddAllowedHostId] = useState("");
   const [addAllowedPortForwardId, setAddAllowedPortForwardId] = useState("");
   const [addAllowedForwardGroupId, setAddAllowedForwardGroupId] = useState("");
@@ -331,28 +335,21 @@ function UsersContent() {
   const { data: allTunnels } = trpc.tunnels.options.useQuery(undefined, { enabled: showTrafficSettings });
   const { data: allForwardGroups } = trpc.forwardGroups.options.useQuery(undefined, { enabled: showTrafficSettings });
   const { data: trafficBillingConfigs } = trpc.trafficBilling.configs.useQuery(undefined, { enabled: showTrafficSettings });
-  const { data: userHostPerms, isLoading: userHostPermsLoading } = trpc.users.getHostPermissions.useQuery(
-    { userId: trafficUserId! },
-    { enabled: showTrafficSettings && !!trafficUserId }
-  );
-  const { data: userForwardGroupPerms, isLoading: userForwardGroupPermsLoading } = trpc.users.getForwardGroupPermissions.useQuery(
-    { userId: trafficUserId! },
-    { enabled: showTrafficSettings && !!trafficUserId }
-  );
-  const { data: userTunnelPerms, isLoading: userTunnelPermsLoading } = trpc.users.getTunnelPermissions.useQuery(
-    { userId: trafficUserId! },
-    { enabled: showTrafficSettings && !!trafficUserId }
-  );
-  const { data: userTrafficBillingPerms, isLoading: userTrafficBillingPermsLoading } = trpc.users.getTrafficBillingPermissions.useQuery(
-    { userId: trafficUserId! },
-    { enabled: showTrafficSettings && !!trafficUserId }
-  );
-  const permissionDataLoading = showTrafficSettings && !!trafficUserId && (
-    userHostPermsLoading
-    || userForwardGroupPermsLoading
-    || userTunnelPermsLoading
-    || userTrafficBillingPermsLoading
-  );
+  const permissionInput = { userId: trafficUserId! };
+  const permissionOptions = { enabled: showTrafficSettings && !!trafficUserId };
+  const hostGrants = trpc.users.getHostPermissions.useQuery(permissionInput, permissionOptions);
+  const groupGrants = trpc.users.getForwardGroupPermissions.useQuery(permissionInput, permissionOptions);
+  const tunnelGrants = trpc.users.getTunnelPermissions.useQuery(permissionInput, permissionOptions);
+  const billingGrants = trpc.users.getTrafficBillingPermissions.useQuery(permissionInput, permissionOptions);
+  const grants = [hostGrants, groupGrants, tunnelGrants, billingGrants];
+  const permissionDataLoading = grants.some(query => query.isPending || query.isFetching);
+  const permissionLoadFailed = grants.some(query => query.isError);
+  const [allowedHostIds, setAllowedHostIds, resetHosts, hostsEdited] = usePermissionDraft(hostGrants.data);
+  const [allowedForwardGroupIds, setAllowedForwardGroupIds, resetGroups, groupsEdited] = usePermissionDraft(groupGrants.data);
+  const [allowedTunnelIds, setAllowedTunnelIds, resetTunnels, tunnelsEdited] = usePermissionDraft(tunnelGrants.data);
+  const [trafficBillingHostIds, setTrafficBillingHostIds, resetBillingHosts, billingHostsEdited] = usePermissionDraft(billingGrants.data?.hostIds);
+  const [trafficBillingTunnelIds, setTrafficBillingTunnelIds, resetBillingTunnels, billingTunnelsEdited] = usePermissionDraft(billingGrants.data?.tunnelIds);
+  const [trafficBillingForwardGroupIds, setTrafficBillingForwardGroupIds, resetBillingGroups, billingGroupsEdited] = usePermissionDraft(billingGrants.data?.forwardGroupIds);
   const { data: userSummary, isLoading: summaryLoading } = trpc.users.summary.useQuery(undefined, {
     enabled: currentUser?.role === "admin",
     refetchInterval: pollingInterval("slow"),
@@ -378,7 +375,8 @@ function UsersContent() {
   };
 
   const updateForwardGroupPermsMutation = trpc.users.setForwardGroupPermissions.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, { userId }) => {
+      void utils.users.getForwardGroupPermissions.invalidate({ userId });
       utils.users.list.invalidate();
       utils.users.options.invalidate();
       utils.users.listPage.invalidate();
@@ -386,7 +384,8 @@ function UsersContent() {
     onError: (err) => toast.error(err.message || translateText("更新转发组授权失败")),
   });
   const updateHostPermsMutation = trpc.users.setHostPermissions.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, { userId }) => {
+      void utils.users.getHostPermissions.invalidate({ userId });
       utils.users.list.invalidate();
       utils.users.options.invalidate();
       utils.users.listPage.invalidate();
@@ -394,7 +393,8 @@ function UsersContent() {
     onError: (err) => toast.error(err.message || translateText("更新主机授权失败")),
   });
   const updateTunnelPermsMutation = trpc.users.setTunnelPermissions.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, { userId }) => {
+      void utils.users.getTunnelPermissions.invalidate({ userId });
       utils.users.list.invalidate();
       utils.users.options.invalidate();
       utils.users.listPage.invalidate();
@@ -402,40 +402,14 @@ function UsersContent() {
     onError: (err) => toast.error(err.message || translateText("更新隧道权限失败")),
   });
   const updateTrafficBillingPermsMutation = trpc.users.setTrafficBillingPermissions.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, { userId }) => {
+      void utils.users.getTrafficBillingPermissions.invalidate({ userId });
       utils.users.list.invalidate();
       utils.users.listPage.invalidate();
     },
     onError: (err) => toast.error(err.message || translateText("更新流量计费授权失败")),
   });
 
-
-  // 当权限数据加载完成后同步到状态
-  useEffect(() => {
-    if (userHostPerms) {
-      setAllowedHostIds([...userHostPerms]);
-    }
-  }, [userHostPerms]);
-
-  useEffect(() => {
-    if (userForwardGroupPerms) {
-      setAllowedForwardGroupIds([...userForwardGroupPerms]);
-    }
-  }, [userForwardGroupPerms]);
-
-  useEffect(() => {
-    if (userTunnelPerms) {
-      setAllowedTunnelIds([...userTunnelPerms]);
-    }
-  }, [userTunnelPerms]);
-
-  useEffect(() => {
-    if (userTrafficBillingPerms) {
-      setTrafficBillingHostIds([...(userTrafficBillingPerms.hostIds || [])]);
-      setTrafficBillingTunnelIds([...(userTrafficBillingPerms.tunnelIds || [])]);
-      setTrafficBillingForwardGroupIds([...(userTrafficBillingPerms.forwardGroupIds || [])]);
-    }
-  }, [userTrafficBillingPerms]);
 
   useEffect(() => {
     if (currentUser && currentUser.role !== "admin") {
@@ -561,8 +535,6 @@ function UsersContent() {
         void utils.affiliates.adminOverview.invalidate();
         void utils.operations.invalidate();
       }
-      toast.success(translateText("流量设置已更新"));
-      setShowTrafficSettings(false);
     },
     onError: (err) => toast.error(err.message || translateText("更新流量设置失败")),
   });
@@ -988,12 +960,12 @@ function UsersContent() {
       setAllowSocat(set.has("socat"));
       setAllowGost(set.has("gost"));
     }
-    setAllowedForwardGroupIds([]);
-    setAllowedHostIds([]);
-    setAllowedTunnelIds([]);
-    setTrafficBillingHostIds([]);
-    setTrafficBillingTunnelIds([]);
-    setTrafficBillingForwardGroupIds([]);
+    resetHosts();
+    resetGroups();
+    resetTunnels();
+    resetBillingHosts();
+    resetBillingTunnels();
+    resetBillingGroups();
     setAddAllowedPortForwardId("");
     setAddAllowedForwardGroupId("");
     setAddAllowedTunnelId("");
@@ -1003,8 +975,10 @@ function UsersContent() {
     setShowTrafficSettings(true);
   };
 
-  const handleSaveTrafficSettings = () => {
-    if (!trafficUserId) return;
+  const savingTrafficSettings = updateTrafficMutation.isPending || updateHostPermsMutation.isPending
+    || updateForwardGroupPermsMutation.isPending || updateTunnelPermsMutation.isPending || updateTrafficBillingPermsMutation.isPending;
+  const handleSaveTrafficSettings = async () => {
+    if (!trafficUserId || permissionDataLoading || permissionLoadFailed || savingTrafficSettings) return;
     const limitBytes = parseTrafficInputGB(trafficLimitInput);
     // 拼接转发方式权限：三种都允许时传 null（后端为 null 表示全部）
     const allowed: string[] = [];
@@ -1017,7 +991,7 @@ function UsersContent() {
     const unifiedRateLimit = parseSpeedInputMbps(gostRateLimitInInput);
     const displayRemark = trafficDisplayRemark.trim().slice(0, 24);
     const expiresAt = expiresAtInput.trim() || null;
-    updateTrafficMutation.mutate({
+    const changes: Promise<unknown>[] = [updateTrafficMutation.mutateAsync({
       userId: trafficUserId,
       displayRemark: displayRemark || null,
       trafficLimit: limitBytes,
@@ -1031,26 +1005,23 @@ function UsersContent() {
       maxConnections,
       maxIPs,
       allowedForwardTypes,
-    });
-    // 保留旧版主机授权。新版资源授权与历史主机授权是并行权限，保存流量设置不能清空后者。
-    updateHostPermsMutation.mutate({
-      userId: trafficUserId,
-      hostIds: allowedHostIds,
-    });
-    updateForwardGroupPermsMutation.mutate({
-      userId: trafficUserId,
-      forwardGroupIds: allowedForwardGroupIds,
-    });
-    updateTunnelPermsMutation.mutate({
-      userId: trafficUserId,
-      tunnelIds: allowedTunnelIds,
-    });
-    updateTrafficBillingPermsMutation.mutate({
-      userId: trafficUserId,
-      hostIds: trafficBillingHostIds,
-      tunnelIds: trafficBillingTunnelIds,
-      forwardGroupIds: trafficBillingForwardGroupIds,
-    });
+    })];
+    if (hostsEdited) changes.push(updateHostPermsMutation.mutateAsync({ userId: trafficUserId, hostIds: allowedHostIds }));
+    if (groupsEdited) changes.push(updateForwardGroupPermsMutation.mutateAsync({ userId: trafficUserId, forwardGroupIds: allowedForwardGroupIds }));
+    if (tunnelsEdited) changes.push(updateTunnelPermsMutation.mutateAsync({ userId: trafficUserId, tunnelIds: allowedTunnelIds }));
+    if (billingHostsEdited || billingTunnelsEdited || billingGroupsEdited) {
+      changes.push(updateTrafficBillingPermsMutation.mutateAsync({
+        userId: trafficUserId,
+        hostIds: trafficBillingHostIds,
+        tunnelIds: trafficBillingTunnelIds,
+        forwardGroupIds: trafficBillingForwardGroupIds,
+      }));
+    }
+    const results = await Promise.allSettled(changes);
+    if (results.every(result => result.status === "fulfilled")) {
+      toast.success(translateText("流量设置已更新"));
+      setShowTrafficSettings(false);
+    }
   };
 
   const addForwardGroupPermission = (value: string) => {
@@ -1740,7 +1711,7 @@ function UsersContent() {
         </TabsContent>
 
         <TabsContent value="subscriptions" className="space-y-4 data-[state=inactive]:hidden">
-          <SubscriptionStatusTabs value={subscriptionStatus} onChange={(next) => {
+          <SubscriptionStatusTabs showExhausted value={subscriptionStatus} onChange={(next) => {
             setSubscriptionStatus(next);
             subscriptionPageRequest.setPage(1);
           }}>
@@ -1751,7 +1722,7 @@ function UsersContent() {
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/30">
                 <Package className="h-7 w-7 opacity-40" />
               </div>
-              <p className="text-base font-medium">{translateText(subscriptionStatus === "active" ? "暂无有效订阅" : "暂无过期订阅")}</p>
+              <p className="text-base font-medium">{translateText(subscriptionStatus === "exhausted" ? "暂无流量用尽的用户" : subscriptionStatus === "active" ? "暂无有效订阅" : "暂无过期订阅")}</p>
             </div>
           ) : (
             <>
@@ -1774,7 +1745,7 @@ function UsersContent() {
                             <p className="[overflow-wrap:anywhere] text-sm font-semibold" title={label}>{label}</p>
                             <p className="mt-1 truncate text-xs text-muted-foreground">{translateText("套餐：{0}", [sub.planName || translateText("套餐 #{0}", [sub.planId])])}</p>
                           </div>
-                          <Badge variant={active ? "default" : "secondary"} className="shrink-0 text-[11px]">
+                          <Badge variant={subscriptionStatus === "exhausted" ? "destructive" : active ? "default" : "secondary"} className="shrink-0 text-[11px]">
                             {subscriptionStatusLabel(subscriptionStatus)}
                           </Badge>
                         </div>
@@ -1796,7 +1767,7 @@ function UsersContent() {
                           </div>
                           <div className="min-w-0 rounded-md bg-muted/25 p-2">
                             <p className="text-muted-foreground" title={translateText("当前用户的已用流量，多个套餐共用统计。")}>{translateText("用户已用流量")}</p>
-                            <p className="mt-1 break-words font-medium tabular-nums">{formatBytes(sub.userTrafficUsed)}</p>
+                            <p className="mt-1 break-words font-medium tabular-nums">{formatBytes(sub.userTrafficUsed)}{subscriptionStatus === "exhausted" && ` / ${formatBytes(sub.userTrafficLimit)}`}</p>
                           </div>
                           {purchasedAddonBytes > 0 && (
                             <div className={`min-w-0 rounded-md bg-muted/25 p-2 ${grantedAddonBytes > 0 ? "" : "col-span-2"}`}>
@@ -2236,7 +2207,7 @@ function UsersContent() {
       </Dialog>
 
       {/* Traffic & Permission Settings Dialog */}
-      <Dialog open={showTrafficSettings} onOpenChange={setShowTrafficSettings}>
+      <Dialog open={showTrafficSettings} onOpenChange={open => { if (!savingTrafficSettings) setShowTrafficSettings(open); }}>
         <DialogContent className="sm:max-w-lg max-h-[90svh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{translateText("流量与权限设置")}</DialogTitle>
@@ -2785,9 +2756,10 @@ function UsersContent() {
             </TabsContent>
           </Tabs>
           <DialogFooter className="shrink-0">
-            <Button variant="outline" onClick={() => setShowTrafficSettings(false)}>{translateText("取消")}</Button>
-            <Button onClick={handleSaveTrafficSettings} disabled={updateTrafficMutation.isPending || permissionDataLoading}>
-              {updateTrafficMutation.isPending ? translateText("保存中...") : permissionDataLoading ? translateText("权限加载中...") : translateText("保存设置")}
+            {permissionLoadFailed && <span role="alert" className="text-sm text-destructive">{translateText("设置加载失败，请重试")}</span>}
+            <Button variant="outline" disabled={savingTrafficSettings} onClick={() => setShowTrafficSettings(false)}>{translateText("取消")}</Button>
+            <Button onClick={handleSaveTrafficSettings} disabled={savingTrafficSettings || permissionDataLoading || permissionLoadFailed}>
+              {savingTrafficSettings ? translateText("保存中...") : permissionDataLoading ? translateText("权限加载中...") : translateText("保存设置")}
             </Button>
           </DialogFooter>
         </DialogContent>

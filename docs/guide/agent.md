@@ -17,7 +17,7 @@ fwxm agent logs
 
 ## 从 GitHub 下载安装包
 
-适合目标主机访问 GitHub 困难的情况。在可访问 GitHub 的机器上打开 [GitHub Releases](https://github.com/poouo/Forwardx/releases)，下载对应架构的安装包并上传到目标 Linux 主机。`uname -m` 显示 `x86_64` 时选 `amd64`，显示 `aarch64` 时选 `arm64`。
+适合目标主机访问 GitHub 困难的情况。在可访问 GitHub 的机器上打开 [GitHub Releases](https://github.com/mimicatcn/MiMiX/releases)，下载对应架构的安装包并上传到目标 Linux 主机。`uname -m` 显示 `x86_64` 时选 `amd64`，显示 `aarch64` 时选 `arm64`。
 
 以 `amd64` 为例：
 
@@ -78,7 +78,7 @@ fwxm
 同一台机器同时安装面板和 Agent 时，先选择 Agent；也可以直接运行 `fwxm agent`。没有安装 Agent 时，可以运行安装脚本打开菜单：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/poouo/Forwardx/main/scripts/install-agent.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/mimicatcn/MiMiX/main/scripts/install-agent.sh | sudo bash
 ```
 
 无参数运行会进入交互菜单，不会直接开始安装或升级。菜单提供 Agent 安装、状态与日志查看、启动/停止/重启、升级、修复和卸载。

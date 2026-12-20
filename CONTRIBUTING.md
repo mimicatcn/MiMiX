@@ -14,7 +14,7 @@ ForwardX 由作者一人维护，欢迎提交 Bug 报告、功能建议和 Pull 
 需要 Node.js 22+ 和 pnpm 10.28.1。
 
 ```bash
-git clone https://github.com/poouo/Forwardx.git
+git clone https://github.com/mimicatcn/MiMiX.git
 cd Forwardx
 pnpm install
 pnpm dev:panel

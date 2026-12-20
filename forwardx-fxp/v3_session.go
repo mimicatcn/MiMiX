@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/poouo/Forwardx/forwardx-fxp/internal/v3"
+	"github.com/mimicatcn/MiMiX/forwardx-fxp/internal/v3"
 )
 
 const v3LogicalFrameLimit = 128 * 1024

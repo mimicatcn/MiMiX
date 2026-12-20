@@ -944,7 +944,7 @@ export default function HostMonitor() {
   const totalCount = summary.totalHosts;
   const isLoggedIn = !!currentUser.data;
   const monitorTitle = publicInfo.data?.publicHostMonitor?.title?.trim()
-    || translateText("{0} 主机监控", [publicInfo.data?.siteTitle || "ForwardX"]);
+    || translateText("{0} 主机监控", [publicInfo.data?.siteTitle || "MiMiX"]);
   const selectedHost = selectedHostId ? hosts.find((host) => Number(host.id) === selectedHostId) || null : null;
   const handleViewModeChange = (mode: HostMonitorViewMode) => {
     setViewMode(mode);

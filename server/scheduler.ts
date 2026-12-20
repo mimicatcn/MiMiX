@@ -14,6 +14,8 @@ import { recoverManualForwardChainBatches, settleManualForwardChainBatch } from 
 import { recoverRuleTunnelProbeBatches, settleRuleTunnelProbeBatch } from "./ruleTunnelManualProbe";
 import { recordHopTestResult } from "./hopTestState";
 import { primeHostStatusNotifier, sweepOfflineHostsAndNotify } from "./hostStatusNotifier";
+import { readProbeHistorySettings } from "./repositories/probeHistorySettings";
+import { archiveProbeHistory } from "./repositories/probeHistoryBlocks";
 import { checkpointHostAvailability, cleanOldHostAvailability } from "./repositories/hostAvailabilityRepository";
 import { normalizeLinkProbeMethod } from "@shared/latencyProbe";
 import { clearRuleLatencyQueryCaches } from "./ruleLatencyQueryCache";
@@ -377,8 +379,6 @@ async function runTcpingCleanup() {
     ["tunnel-latency", () => db.cleanOldTunnelLatencyStats(LATENCY_HISTORY_HOURS)],
     ["forward-tests", () => db.cleanOldForwardTests(72)],
     ["forward-group-events", () => db.cleanOldForwardGroupEvents(72)],
-    ["host-probe-services", () => db.cleanOldHostProbeServiceStats(LATENCY_HISTORY_HOURS)],
-    ["host-availability", cleanOldHostAvailability],
     ["address-geo", cleanOldAddressGeoCache],
     ["operations", cleanOperationsHistory],
     ["operations-monitor", cleanMonitorHistory],
@@ -429,7 +429,7 @@ async function runTelegramReminders() {
           await sendUserNotification(
             user,
             [
-              "ForwardX 到期提醒",
+              "MiMiX 到期提醒",
               "",
               `你的套餐将在 ${daysLeft} 天后到期。`,
               `到期时间：${new Date(user.expiresAt).toLocaleDateString("zh-CN", { timeZone: BILLING_TIME_ZONE })}`,
@@ -449,7 +449,7 @@ async function runTelegramReminders() {
           await sendUserNotification(
             user,
             [
-              "ForwardX 流量提醒",
+              "MiMiX 流量提醒",
               "",
               `你的流量剩余约 ${leftPercent}%。`,
               `已用：${formatBytesLocal(used)}`,
@@ -482,7 +482,7 @@ async function runTelegramReminders() {
           await sendUserNotification(
             owner,
             [
-              "ForwardX 主机流量提醒",
+              "MiMiX 主机流量提醒",
               "",
               `主机：${escapeHtmlLocal(host.name || `#${host.id}`)}`,
               `剩余约 ${leftPercent}%`,
@@ -513,7 +513,7 @@ async function runTelegramReminders() {
       await sendUserNotification(
         owner,
         [
-          "ForwardX 主机续费提醒",
+          "MiMiX 主机续费提醒",
           "",
           `主机：${escapeHtmlLocal(host.name || `#${host.id}`)}`,
           `剩余：${daysLeft} 天`,
@@ -642,6 +642,15 @@ export function startScheduler() {
   const selfTestTimeoutSweep = createNonOverlappingScheduledTask("self-test timeout sweep", async () => {
     await runSelfTestTimeoutSweep();
   });
+  const probeHistoryCleanup = createNonOverlappingScheduledTask("probe history cleanup", async () => {
+    const settings = await readProbeHistorySettings();
+    const retainHours = settings.retentionDays * 24;
+    await runHistoryMaintenance([
+      ["host-probe-services", () => db.cleanOldHostProbeServiceStats(retainHours)],
+      ["host-availability", () => cleanOldHostAvailability(retainHours)],
+      ["host-probe-archive", () => archiveProbeHistory(settings)],
+    ], { shouldContinue: () => databaseHealth.snapshot().state !== "unavailable" });
+  }, { slowTaskMs: 10_000 });
   const historyCleanup = createNonOverlappingScheduledTask("history cleanup", async () => {
     await runTcpingCleanup();
   }, { slowTaskMs: 15_000 });
@@ -655,6 +664,7 @@ export function startScheduler() {
   });
   const hostStatusSweep = createNonOverlappingScheduledTask("host status sweep", async () => {
     await runHostStatusSweep();
+    await db.clearStaleHostAgentUpgradeRequests();
   });
   const ruleLimitSweep = createNonOverlappingScheduledTask("rule quota and expiration", async () => {
     await reconcileRuleLimits();
@@ -726,6 +736,8 @@ export function startScheduler() {
   // Remote version/announcement checks are visit-triggered, not scheduled.
   // Short, paced passes catch up old backlogs without a single hourly burst.
   repeatAfter(historyCleanup, 5 * 60_000, 2 * 60_000);
+  // Spread a retention change or first archive across small, staggered passes.
+  repeatAfter(probeHistoryCleanup, 60_000, 90_000);
 
   console.log("[Scheduler] Scheduled tasks started with overlap guards and staggered startup");
 }

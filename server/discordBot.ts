@@ -133,7 +133,7 @@ export async function handleDiscordGatewayDispatch(event: string, data: any) {
   const actor = event === "MESSAGE_CREATE" ? data.author : data.user;
   // Guild/group messages and bot messages never enter account/private handlers.
   if (data.guild_id || !actor || actor.bot || !snowflake(actor.id) || !snowflake(data.channel_id) || !snowflake(data.id)) {
-    if (event === "INTERACTION_CREATE" && data.guild_id) await acknowledgeInteraction(data, 4, "请在机器人私聊中使用 ForwardX 指令，账号信息不会发送到公共频道。");
+    if (event === "INTERACTION_CREATE" && data.guild_id) await acknowledgeInteraction(data, 4, "请在机器人私聊中使用 MiMiX 指令，账号信息不会发送到公共频道。");
     return;
   }
   if (!admitDiscordEvent(data.id, actor.id)) {
@@ -227,7 +227,7 @@ async function reconcileDiscordGateway() {
         }, interval);
         heartbeat.unref?.();
         if (sessionId) send({ op: 6, d: { token: activeToken, session_id: sessionId, seq: sequence } });
-        else send({ op: 2, d: { token: activeToken, intents: 4096, properties: { os: process.platform, browser: "ForwardX", device: "ForwardX" } } });
+        else send({ op: 2, d: { token: activeToken, intents: 4096, properties: { os: process.platform, browser: "MiMiX", device: "MiMiX" } } });
       } else if (payload.op === 11) acknowledged = true;
       else if (payload.op === 1) send({ op: 1, d: sequence });
       else if (payload.op === 7) socket.close();

@@ -44,7 +44,7 @@ export const discordRouter = router({
   testSend: adminProcedure.mutation(async ({ ctx }) => {
     const user = await getUserById(ctx.user.id);
     if (!user?.discordId) throw new Error("当前管理员尚未绑定 Discord");
-    await sendDiscordMessage(user.discordId, "ForwardX Discord 测试消息\n通知渠道连接正常。");
+    await sendDiscordMessage(user.discordId, "MiMiX Discord 测试消息\n通知渠道连接正常。");
     return { success: true };
   }),
   refreshProfile: adminProcedure.mutation(() => refreshDiscordBotProfile()),

@@ -4,15 +4,7 @@
 
 ## 1. 部署面板
 
-用 root 执行 Docker 一键安装，非 root 把管道后的 bash 换成 sudo bash：
-
-~~~bash
-curl -fsSL https://raw.githubusercontent.com/poouo/Forwardx/main/scripts/install-panel-docker.sh | bash -s -- install --language zh-CN
-~~~
-
-安装时按提示选择端口和数据库，完成后访问 http://服务器IP:9810。不用 Docker 见 [本地部署](./deploy-local.md)。
-
-安装后可以在宿主机上输入 `fwxm` 查看状态、日志或重启面板，见 [管理菜单](./ssh-management.md)。提示命令不存在说明是旧版或手工部署，直接用 Docker 或系统服务的方式检查即可，不需要重装。
+请参阅 [MiMiX 镜像部署](./deploy-docker.md)。已部署的实例请先[备份](./upgrade-backup.md)，保留原端口、数据挂载和环境文件，跳过首次初始化。
 
 ## 2. 初始化数据库与管理员
 

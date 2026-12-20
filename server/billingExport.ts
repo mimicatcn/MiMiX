@@ -55,7 +55,7 @@ export async function writeBillingLedgerXlsx(
   const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({ stream: output, useStyles: true, useSharedStrings: false });
   const archive = (workbook as unknown as { zip: { abort(): void; on(event: "error", listener: (error: Error) => void): void } }).zip;
   archive.on("error", error => { outputError = error; output.destroy(error); });
-  workbook.creator = "ForwardX";
+  workbook.creator = "MiMiX";
   workbook.created = new Date();
   const abort = () => output.destroy(new Error("Export cancelled"));
   signal?.addEventListener("abort", abort, { once: true });
@@ -73,7 +73,7 @@ export async function writeBillingLedgerXlsx(
     sheet.columns = columns.map(([, width]) => ({ width }));
     sheet.getRow(1).height = 8;
     const title = sheet.getRow(2);
-    title.getCell(1).value = "ForwardX 账单流水";
+    title.getCell(1).value = "MiMiX 账单流水";
     title.font = { name: "Arial", size: 15, bold: true, color: { argb: "FF1E293B" } };
     title.height = 30;
     const note = sheet.getRow(3);

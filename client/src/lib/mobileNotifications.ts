@@ -6,9 +6,9 @@ import { mobileAuth } from "@/lib/mobileAuth";
 import { compareMobileVersions, latestMobilePackage } from "./mobileAppUpdate";
 
 const SETTINGS_KEY = "forwardx.mobile.notificationSettings";
-const RELEASES_URL = "https://github.com/poouo/Forwardx/releases";
-const LATEST_RELEASE_URL = "https://github.com/poouo/Forwardx/releases/latest";
-const RELEASES_API_URL = "https://api.github.com/repos/poouo/Forwardx/releases?per_page=20";
+const RELEASES_URL = "https://github.com/mimicatcn/MiMiX/releases";
+const LATEST_RELEASE_URL = "https://github.com/mimicatcn/MiMiX/releases/latest";
+const RELEASES_API_URL = "https://api.github.com/repos/mimicatcn/MiMiX/releases?per_page=20";
 
 export type MobileNotificationSettings = {
   trafficEnabled: boolean;
@@ -123,7 +123,7 @@ export async function scheduleMobileReminders(settings: MobileNotificationSettin
     if (remainingPercent <= normalized.trafficThresholdPercent) {
       notifications.push({
         id: 40101,
-        title: translateText("ForwardX 流量提醒"),
+        title: translateText("MiMiX 流量提醒"),
         body: translateText("套餐流量剩余约 {0}%，请及时关注。", [remainingPercent]),
         schedule: { at: nextReminderDate(normalized.reminderTime) },
       });
@@ -138,7 +138,7 @@ export async function scheduleMobileReminders(settings: MobileNotificationSettin
       if (notifyAt <= expiresAt) {
         notifications.push({
           id: 40102,
-          title: translateText("ForwardX 套餐到期提醒"),
+          title: translateText("MiMiX 套餐到期提醒"),
           body: translateText("套餐将在 {0} 天内到期，请及时续费或联系管理员。", [normalized.expiryDaysBefore]),
           schedule: { at: new Date(notifyAt) },
         });

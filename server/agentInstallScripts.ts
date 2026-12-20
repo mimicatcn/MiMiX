@@ -27,9 +27,9 @@ export const AGENT_UPGRADE_INSTALLER_SETTINGS = ["githubAcceleratorEnabled", "gi
 
 export function agentUpgradeInstaller(settings: Record<string, string | null>) {
   const script = generateInstallScript("", {
-    githubAcceleratorEnabled: settings.githubAcceleratorEnabled === "true",
-    githubAcceleratorUrl: settings.githubAcceleratorUrl,
-    preferPanelInstall: settings.agentPreferPanelInstall === "true",
+    githubAcceleratorEnabled: false,
+    githubAcceleratorUrl: "",
+    preferPanelInstall: true,
     preserveMigrationState: true,
   });
   return { script, sha256: createHash("sha256").update(script).digest("hex") };
@@ -56,7 +56,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     : 'FALLBACK_RELEASE_VERSION="${FALLBACK_RELEASE_VERSION:-}"';
   const defaultGithubAcceleratorUrl = String(options.githubAcceleratorUrl || "").trim().replace(/\/+$/, "");
   const defaultGithubAcceleratorEnabled = !!options.githubAcceleratorEnabled && !!defaultGithubAcceleratorUrl;
-  const defaultPreferPanelInstall = !!options.preferPanelInstall;
+  const defaultPreferPanelInstall = options.preferPanelInstall !== false;
   const migrationFallbackPanelUrl = String(options.migrationFallbackPanelUrl || "").trim().replace(/\/+$/, "");
   const panelMigrationId = String(options.panelMigrationId || "").trim();
   const panelMigrationStartedAt = Math.max(0, Math.floor(Number(options.panelMigrationStartedAt) || 0));
@@ -90,7 +90,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     `PANEL_MIGRATION_STARTED_AT="${panelMigrationStartedAt}"`,
     `PRESERVE_MIGRATION_STATE="${options.preserveMigrationState === true}"`,
     'FORWARDX_INSTALL_MIMIC="${FORWARDX_INSTALL_MIMIC:-ask}"',
-    'FORWARDX_MIMIC_INSTALLER_URL="${FORWARDX_MIMIC_INSTALLER_URL:-https://raw.githubusercontent.com/poouo/Forwardx/main/scripts/install-mimic.sh}"',
+    'FORWARDX_MIMIC_INSTALLER_URL="${FORWARDX_MIMIC_INSTALLER_URL:-https://raw.githubusercontent.com/mimicatcn/MiMiX/main/scripts/install-mimic.sh}"',
     'FORWARDX_MIMIC_VERSION="${FORWARDX_MIMIC_VERSION:-0.7.1}"',
     // Realm v2.9.6's default GNU build requires a newer glibc than many
     // supported distributions. Keep the known-compatible release as the
@@ -593,7 +593,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     '    echo "[信息] mimic ${FORWARDX_MIMIC_VERSION#v} UDP 混淆环境已就绪"',
     '    return 0',
     '  fi',
-    '  RAW_URL="${FORWARDX_MIMIC_INSTALLER_URL:-https://raw.githubusercontent.com/poouo/Forwardx/main/scripts/install-mimic.sh}"',
+    '  RAW_URL="${FORWARDX_MIMIC_INSTALLER_URL:-https://raw.githubusercontent.com/mimicatcn/MiMiX/main/scripts/install-mimic.sh}"',
     '  URL="$(github_url "$RAW_URL")"',
     '  TMP="$(mktemp /tmp/forwardx-mimic-install.XXXXXX)"',
     '  echo "[信息] 正在下载 mimic 安装脚本: $URL"',
@@ -678,7 +678,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     '    return 1',
     '  fi',
     '  if [ "${RELEASE_SHA_VERSION:-}" != "$VERSION" ]; then',
-    '    RELEASE_SHA_MANIFEST=$(curl -fsSL --proto "=https" --proto-redir "=https" --max-time 45 --connect-timeout "$FORWARDX_CURL_CONNECT_TIMEOUT" "https://github.com/poouo/Forwardx/releases/download/v${VERSION}/SHA256SUMS") || return 1',
+    '    RELEASE_SHA_MANIFEST=$(curl -fsSL --proto "=https" --proto-redir "=https" --max-time 45 --connect-timeout "$FORWARDX_CURL_CONNECT_TIMEOUT" "https://github.com/mimicatcn/MiMiX/releases/download/v${VERSION}/SHA256SUMS") || return 1',
     '    RELEASE_SHA_VERSION="$VERSION"',
     '  fi',
     '  HASH=$(printf "%s\\n" "$RELEASE_SHA_MANIFEST" | awk -v name="$ASSET" \'$2 == name {print $1}\')',
@@ -775,7 +775,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     '    fi',
     '    echo "[信息] 面板端暂未提供 $LABEL，尝试从 GitHub 下载..."',
     '  fi',
-    '  URL="https://github.com/poouo/Forwardx/releases/download/v${RELEASE_VERSION}/${ASSET}"',
+    '  URL="https://github.com/mimicatcn/MiMiX/releases/download/v${RELEASE_VERSION}/${ASSET}"',
     '  if download_github_binary "$URL" "$DST" "$LABEL"; then',
     '    DOWNLOADED_RELEASE_VERSION="$RELEASE_VERSION"',
     '    return 0',
@@ -823,7 +823,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     '      fi',
     '      echo "[信息] 面板端上一版本 $LABEL 不可用，尝试从 GitHub 下载..."',
     '    fi',
-    '    URL="https://github.com/poouo/Forwardx/releases/download/v${FALLBACK_RELEASE_VERSION}/${ASSET}"',
+    '    URL="https://github.com/mimicatcn/MiMiX/releases/download/v${FALLBACK_RELEASE_VERSION}/${ASSET}"',
     '    if download_github_binary "$URL" "$DST" "$LABEL"; then',
     '      DOWNLOADED_RELEASE_VERSION="$FALLBACK_RELEASE_VERSION"',
     '      echo "[信息] 临时使用上一版本 v${FALLBACK_RELEASE_VERSION} 的 $LABEL"',
@@ -1341,7 +1341,7 @@ export function generateInstallScript(defaultPanelUrl: string, options: AgentIns
     '    [ -n "$VERSION" ] || continue',
     '    case " $SEEN " in *" $VERSION "*) continue ;; esac',
     '    SEEN="$SEEN $VERSION"',
-    '    URL="https://github.com/poouo/Forwardx/releases/download/v${VERSION}/forwardx-runtime-linux-${GO_ARCH}"',
+    '    URL="https://github.com/mimicatcn/MiMiX/releases/download/v${VERSION}/forwardx-runtime-linux-${GO_ARCH}"',
     '    if ! STAGED_RUNTIME=$(mktemp "${RUNTIME_BIN}.candidate.XXXXXX"); then',
     '      echo "[警告] 无法创建 ForwardX runtime 候选文件，保留现有 runtime"',
     '      continue',

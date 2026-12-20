@@ -118,7 +118,7 @@ test("feed reads bound headers and streamed bodies and reject non-JSON/error pay
   assert.equal((await readDeveloperAnnouncementFeed(response())).length, 1);
 });
 
-test("existing popup route lazily reads remote notices, persists per-admin reads and keeps local popups compatible", async () => {
+test("existing popup route uses only local notices and preserves per-admin reads", async () => {
   const { announcementsRouter } = await import("./routers/announcements");
   const repository = await import("./repositories/announcementRepository");
   const settings = await import("./repositories/settingsRepository");
@@ -133,24 +133,15 @@ test("existing popup route lazily reads remote notices, persists per-admin reads
     await assert.rejects(caller(null).upgradePopup(), { code: "UNAUTHORIZED" });
     assert.equal(await caller(3).upgradePopup(), null); assert.equal(calls, 0);
     const first = await caller(1).upgradePopup();
-    assert.equal(first?.source, "developer"); assert.equal(first?.id, "developer:network-fix:1");
-    assert.equal(first?.releaseUrl, "https://github.com/poouo/Forwardx/releases/tag/v3.0.0");
-    assert.doesNotMatch(first?.content || "", /<script/i); assert.doesNotMatch(first?.englishContent || "", /onerror/i);
-    assert.ok(await getUnreadDeveloperAnnouncement(1, "2.3.291"));
-    assert.equal(await getUnreadDeveloperAnnouncement(1, "3.0.0"), null);
-    await assert.rejects(caller(3).dismiss({ id: first!.id }), { code: "FORBIDDEN" });
-    await caller(1).dismiss({ id: first!.id });
+    assert.equal(first?.source, "local");
     assert.equal(await getUnreadDeveloperAnnouncement(1, "2.3.291"), null);
-    assert.equal((await caller(1).upgradePopup())?.source, "local");
-    assert.equal((await caller(2).upgradePopup())?.source, "developer");
-    assert.equal(calls, 1, "all versions/admins share the remote cache");
-    const local = await caller(1).upgradePopup();
-    await caller(1).dismiss({ id: local!.id });
+    await assert.rejects(caller(3).dismiss({ id: "developer:network-fix:1" }), { code: "FORBIDDEN" });
+    await caller(1).dismiss({ id: first!.id });
     assert.equal(await caller(1).upgradePopup(), null);
-    const markers = JSON.parse((await settings.getSetting("developer-announcements-read:1"))!);
-    assert.deepEqual(markers, ["developer:network-fix:1"]);
+    assert.equal((await caller(2).upgradePopup())?.source, "local");
+    assert.equal(calls, 0, "operator notices do not read any remote feed");
     await caller(1).dismiss({ id: "developer:network-fix:2" });
-    assert.equal(JSON.parse((await settings.getSetting("developer-announcements-read:1"))!).length, 2);
+    assert.equal(JSON.parse((await settings.getSetting("developer-announcements-read:1"))!).length, 1);
     await assert.rejects(caller(1).dismiss({ id: "../invalid" }), { code: "BAD_REQUEST" });
   } finally { globalThis.fetch = originalFetch; }
 });

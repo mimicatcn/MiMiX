@@ -526,9 +526,6 @@ export default function AgentTokenManager({
   const defaultCommandPanelUrl = activeInstallAddress?.url || panelUrl;
   const commandPanelUrl = (showScript && scriptPanelUrl) || defaultCommandPanelUrl;
   const panelUrlUsesLoopback = isLoopbackPanelUrl(commandPanelUrl);
-  const githubAcceleratorUrl = normalizeConfigUrl(systemSettings?.githubAccelerator?.url || "");
-  const githubAcceleratorActive = !!systemSettings?.githubAccelerator?.enabled && !!githubAcceleratorUrl;
-  const agentPreferPanelInstall = !!systemSettings?.agentPreferPanelInstall;
 
   const deleteTokenMutation = trpc.agentTokens.delete.useMutation({
     onSuccess: (data) => {
@@ -610,19 +607,10 @@ export default function AgentTokenManager({
 
   const getAgentScriptCommand = (args: string, targetPanelUrl = commandPanelUrl) => {
     const installPanelUrl = normalizeConfigUrl(targetPanelUrl) || panelUrl;
-    const env = [
-      githubAcceleratorActive ? "GITHUB_ACCELERATOR_ENABLED=true" : "",
-      githubAcceleratorActive ? `GITHUB_ACCELERATOR_URL=${shellQuote(githubAcceleratorUrl)}` : "",
-      agentPreferPanelInstall ? "FORWARDX_AGENT_PANEL_FIRST=true" : "",
-    ].filter(Boolean).join(" ");
-    const bashPrefix = env ? `${env} bash` : "bash";
+    const bashPrefix = "FORWARDX_AGENT_PANEL_FIRST=true bash";
     const curlScriptArgs = "--connect-timeout 15 --speed-limit 1024 --speed-time 60";
     const panelCommand = `curl -fsSL ${curlScriptArgs} ${shellQuote(`${installPanelUrl}/api/agent/install.sh`)} | PANEL_URL=${shellQuote(installPanelUrl)} ${bashPrefix} -s -- ${args}`;
-    const githubScriptUrl = githubAcceleratorActive
-      ? `${githubAcceleratorUrl}/https://raw.githubusercontent.com/poouo/Forwardx/main/scripts/install-agent.sh`
-      : "https://raw.githubusercontent.com/poouo/Forwardx/main/scripts/install-agent.sh";
-    const githubCommand = `curl -fsSL ${curlScriptArgs} "${githubScriptUrl}" | PANEL_URL=${shellQuote(installPanelUrl)} ${bashPrefix} -s -- ${args}`;
-    return wrapAgentInstallPipelines(agentPreferPanelInstall ? [panelCommand, githubCommand] : [githubCommand, panelCommand]);
+    return wrapAgentInstallPipelines([panelCommand]);
   };
 
   const getDiscoveryCommand = () => {

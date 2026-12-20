@@ -2,8 +2,8 @@
 export const FORWARDX_LOGO = {
   viewBox: "0 0 120 120",
   radius: 30,
-  body: "M26 28 L68 28 L68 40 L40 40 L40 50 L58 50 L58 60 L40 60 L40 92 L26 92 Z",
-  chevron: "M52 57 L84 35 L94 45 L70 60 L94 75 L84 85 L52 63 Z",
+  body: "M19 88V32H32L51 56L70 32H83L57 67H45L33 52V88Z",
+  chevron: "M59 88L76 64L67 52L75 41L84 53L94 39H109L92 64L109 88H93L84 75L75 88Z",
 } as const;
 
 export function logoSecondaryColor(primary: string) {

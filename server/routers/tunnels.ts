@@ -1,3 +1,5 @@
+import { supportsTunnelProxyProtocol } from "../../shared/proxyProtocol";
+import { dbBool } from "../dbBoolean";
 import { adminProcedure, protectedProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import crypto from "crypto";
@@ -159,13 +161,6 @@ function normalizeTunnelMode(mode: unknown) {
 // Database adapters do not all return booleans in the same representation
 // (SQLite commonly yields 0/1 while MySQL may yield strings). Keep runtime
 // selection consistent across create/update/reconciliation paths.
-function dbBool(value: unknown, fallback = false) {
-  if (value === undefined || value === null || value === "") return fallback;
-  if (value === true || value === 1) return true;
-  if (typeof value !== "string") return false;
-  const normalized = value.trim().toLowerCase();
-  return normalized === "1" || normalized === "true";
-}
 
 export function isExplicitListenPortRequest(
   provided: boolean,
@@ -210,17 +205,12 @@ async function requireForwardXRelayFailoverAgentVersions(hostIds: number[]) {
   throw new Error(`ForwardX 中转故障转移需要入口 Agent 升级到 v${AGENT_FORWARDX_RELAY_FAILOVER_VERSION} 或更高版本：${labels.join("、")}`);
 }
 
-function isTunnelProxyProtocolSupported(mode: unknown) {
-  const normalized = normalizeTunnelMode(mode);
-  return normalized === "forwardx" || ["tls", "wss", "tcp", "mtls", "mwss", "mtcp"].includes(normalized);
-}
-
 function isTunnelForwardXMode(mode: unknown) {
   return normalizeTunnelMode(mode) === "forwardx";
 }
 
 function normalizeTunnelRuntimeOptions(input: any, mode: unknown) {
-  const proxySupported = isTunnelProxyProtocolSupported(mode);
+  const proxySupported = supportsTunnelProxyProtocol(mode);
   const forwardxMode = isTunnelForwardXMode(mode);
   const proxyAny = proxySupported && (
     dbBool(input.proxyProtocolReceive) ||
@@ -229,6 +219,7 @@ function normalizeTunnelRuntimeOptions(input: any, mode: unknown) {
     dbBool(input.proxyProtocolExitSend)
   );
   return {
+    allowProxyProtocolOverride: proxySupported && dbBool(input.allowProxyProtocolOverride),
     proxyProtocolReceive: proxySupported && dbBool(input.proxyProtocolReceive),
     proxyProtocolSend: proxySupported && dbBool(input.proxyProtocolSend),
     proxyProtocolExitReceive: proxySupported && dbBool(input.proxyProtocolExitReceive),
@@ -1037,6 +1028,7 @@ export const tunnelsRouter = router({
         certKeyPem: z.string().max(MAX_NGINX_CERT_BYTES).nullable().optional(),
         networkType: tunnelNetworkTypeSchema.optional().default("public"),
         connectHost: z.string().max(128).nullable().optional(),
+        allowProxyProtocolOverride: z.boolean().optional(),
         proxyProtocolReceive: z.boolean().optional().default(false),
         proxyProtocolSend: z.boolean().optional().default(false),
         proxyProtocolExitReceive: z.boolean().optional().default(false),
@@ -1310,6 +1302,7 @@ export const tunnelsRouter = router({
         certKeyPem: z.string().max(MAX_NGINX_CERT_BYTES).nullable().optional(),
         networkType: tunnelNetworkTypeSchema.optional(),
         connectHost: z.string().max(128).nullable().optional(),
+        allowProxyProtocolOverride: z.boolean().optional(),
         proxyProtocolReceive: z.boolean().optional(),
         proxyProtocolSend: z.boolean().optional(),
         proxyProtocolExitReceive: z.boolean().optional(),
@@ -1443,6 +1436,7 @@ export const tunnelsRouter = router({
           (data as any).trafficMultiplier = normalizeTrafficMultiplier((data as any).trafficMultiplier);
         }
         const tunnelRuntimeKeys = [
+          "allowProxyProtocolOverride",
           "proxyProtocolReceive",
           "proxyProtocolSend",
           "proxyProtocolExitReceive",

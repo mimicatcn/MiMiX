@@ -14,7 +14,7 @@ test("mobile updates only match the current platform's release package", () => {
 
 test("a new Android package on the same panel release is detected as an update", () => {
   const latest = latestMobilePackage([
-    { html_url: "https://github.com/poouo/Forwardx/releases/tag/v2.3.282", assets: [
+    { html_url: "https://github.com/mimicatcn/MiMiX/releases/tag/v2.3.282", assets: [
       { name: "forwardx-android-v2.3.99.apk" },
       { name: "forwardx-android-v2.4.0.apk" },
     ] },
@@ -25,8 +25,8 @@ test("a new Android package on the same panel release is detected as an update",
 
 test("IPA update version is independent of panel/APK versions and excludes prereleases", () => {
   const releases = [
-    { html_url: "https://github.com/poouo/Forwardx/releases/tag/v2.3.283", assets: [{ name: "forwardx-ios-v1.0.2-unsigned.ipa" }] },
-    { html_url: "https://github.com/poouo/Forwardx/releases/tag/v2.3.282", assets: [{ name: "forwardx-android-v2.3.99.apk" }, { name: "forwardx-ios-v1.0.10-unsigned.ipa" }] },
+    { html_url: "https://github.com/mimicatcn/MiMiX/releases/tag/v2.3.283", assets: [{ name: "forwardx-ios-v1.0.2-unsigned.ipa" }] },
+    { html_url: "https://github.com/mimicatcn/MiMiX/releases/tag/v2.3.282", assets: [{ name: "forwardx-android-v2.3.99.apk" }, { name: "forwardx-ios-v1.0.10-unsigned.ipa" }] },
     { prerelease: true, assets: [{ name: "forwardx-ios-v9.0.0-unsigned.ipa" }] },
     { draft: true, assets: [{ name: "forwardx-ios-v10.0.0-unsigned.ipa" }] },
     null,
@@ -41,7 +41,7 @@ test("IPA update version is independent of panel/APK versions and excludes prere
 
 test("the shared UI release is detected by both older Android and iOS clients", () => {
   const releases = [{
-    html_url: "https://github.com/poouo/Forwardx/releases/tag/v2.3.283",
+    html_url: "https://github.com/mimicatcn/MiMiX/releases/tag/v2.3.283",
     assets: [{ name: "forwardx-android-v2.4.1.apk" }, { name: "forwardx-ios-v2.4.1-unsigned.ipa" }],
   }];
   for (const [platform, current] of [["android", "2.4.0"], ["ios", "1.0.0"]] as const) {
@@ -53,7 +53,7 @@ test("the shared UI release is detected by both older Android and iOS clients", 
 
 test("current release package names expose updates to the previously published mobile apps", () => {
   const releases = [{
-    html_url: `https://github.com/poouo/Forwardx/releases/tag/v${APP_VERSION}`,
+    html_url: `https://github.com/mimicatcn/MiMiX/releases/tag/v${APP_VERSION}`,
     assets: [{ name: `forwardx-android-v${ANDROID_APP_VERSION}.apk` }, { name: `forwardx-ios-v${IOS_APP_VERSION}-unsigned.ipa` }],
   }];
   for (const [platform, expected] of [["android", ANDROID_APP_VERSION], ["ios", IOS_APP_VERSION]] as const) {

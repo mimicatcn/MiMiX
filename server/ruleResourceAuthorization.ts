@@ -1,20 +1,18 @@
+import { dbBool } from "./dbBoolean";
 import { pushAgentRefresh } from "./agentEvents";
 import * as db from "./db";
 import { mapWithConcurrency } from "./asyncPool";
 import { canUseForwardRuleResource, getLinkAccessScope, type LinkAccessScope } from "./linkAccessView";
 import { pushTunnelEndpointRefresh } from "./routers/helpers";
 
-export const RULE_RESOURCE_AUTHORIZATION_REVOKED_REASON = "资源授权已失效，请编辑规则并选择当前有权限的端口转发或隧道";
+import { RULE_RESOURCE_AUTHORIZATION_REVOKED_REASON } from "./forwardRuleVisibility";
+export { RULE_RESOURCE_AUTHORIZATION_REVOKED_REASON };
 
 function positiveId(value: unknown) {
   const id = Number(value || 0);
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-function dbBool(value: unknown, fallback = false) {
-  if (value === undefined || value === null || value === "") return fallback;
-  return value === true || value === 1 || value === "1" || String(value).trim().toLowerCase() === "true";
-}
 
 async function loadRuleResourceAccess(userId: number): Promise<LinkAccessScope | null> {
   const user = await db.getUserById(userId);

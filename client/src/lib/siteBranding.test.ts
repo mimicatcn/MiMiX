@@ -26,18 +26,19 @@ test("branding persists only public display fields and separates panels", () => 
   const saved = saveSiteBranding(input);
   assert.equal(saved.siteTitle, "Custom Panel");
   assert.deepEqual(readSiteBranding(), saved);
-  assert.deepEqual(readSiteBranding("https://other.example", false), defaultSiteBranding);
+  assert.deepEqual(readSiteBranding("https://other.example"), defaultSiteBranding);
   saveSiteBranding({ siteTitle: "Other Panel" }, "https://other.example");
   assert.equal(readSiteBranding().siteTitle, "Custom Panel");
-  assert.equal(readSiteBranding("https://other.example", false).siteTitle, "Other Panel");
-  const raw = values.get("forwardx.branding.v1:https://panel.example")!;
+  assert.equal(readSiteBranding("https://other.example").siteTitle, "Other Panel");
+  const raw = values.get("mimix.branding.v1:https://panel.example")!;
   assert.deepEqual(Object.keys(JSON.parse(raw)).sort(), ["scope", "siteLogoDataUrl", "siteTitle", "version"]);
   assert.doesNotMatch(raw, /secret|admin|userId|token|role/);
 }));
 
-test("legacy public branding is reused in browsers but never across native panels", () => withStorage((values, browser) => {
+test("browser and native panels ignore unscoped branding", () => withStorage((values, browser) => {
   values.set("forwardx.siteTitle", "Existing Panel");
-  assert.equal(readSiteBranding().siteTitle, "Existing Panel");
+  values.set("forwardx.siteLogoDataUrl", "data:image/png;base64,dGVzdA==");
+  assert.deepEqual(readSiteBranding(), defaultSiteBranding);
   browser.Capacitor = { isNativePlatform: () => true };
   values.set("forwardx.mobile.panelUrl", "https://native.example/");
   assert.equal(siteBrandingScope(), "https://native.example");
@@ -55,7 +56,7 @@ test("resetting public branding clears stale title and logo", () => withStorage(
 }));
 
 test("malformed, oversized, mismatched or denied storage cannot block startup", () => withStorage((values, browser) => {
-  const key = "forwardx.branding.v1:https://panel.example";
+  const key = "mimix.branding.v1:https://panel.example";
   for (const raw of ["{", "x".repeat(200_001), JSON.stringify({ version: 1, scope: "https://wrong.example", siteTitle: "Wrong Panel" }), "null"]) {
     values.set(key, raw);
     assert.deepEqual(readSiteBranding(), defaultSiteBranding);

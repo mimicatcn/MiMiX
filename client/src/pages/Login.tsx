@@ -230,7 +230,7 @@ export default function Login() {
   const registrationEnabled = (emailConfig?.registrationEnabled ?? publicInfo?.registrationEnabled) !== false;
   const referralStatus = trpc.affiliates.registrationStatus.useQuery(undefined, { enabled: hasMobilePanelUrl && mode === "register", staleTime: 30_000 });
   const registrationCaptchaEnabled = emailConfig?.authCaptchaEnabled !== false;
-  const siteTitle = publicInfo?.siteTitle?.trim() || "ForwardX";
+  const siteTitle = publicInfo?.siteTitle?.trim() || "MiMiX";
   const reduceMotion = !useMotionEnabled();
 
   useEffect(() => {
@@ -1027,14 +1027,6 @@ export default function Login() {
                 </div>
               )}
 
-              <div className="text-center">
-                <button type="button" className="auth-login-switch-link" disabled={isPending || isTelegramPending}
-                  onClick={() => {
-                    if (!registrationEnabled) { toast.info(REGISTRATION_CLOSED_MESSAGE); return; }
-                    setMode("register");
-                    setCaptchaAnswer("");
-                  }}>{themeCopy(themeLogin?.registerLink, translateText("没有账号？点击注册"))}</button>
-              </div>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="space-y-4">

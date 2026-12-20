@@ -1,3 +1,4 @@
+import { mimixSourceUrl } from "@/lib/mimix";
 import { t as translateText } from "@/i18n";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ function CustomPublicHome({ html }: { html: string }) {
   const srcDoc = createHomepageDocument(html);
   return (
     <iframe
-      title="ForwardX custom homepage"
+      title="MiMiX custom homepage"
       className="h-svh w-full border-0 bg-background"
       sandbox="allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation"
       srcDoc={srcDoc}
@@ -43,7 +44,7 @@ function prefetchLogin() {
 function BuiltInPublicHome() {
   const { data: info } = trpc.system.publicInfo.useQuery(undefined, { refetchOnWindowFocus: false });
   const registrationEnabled = info?.registrationEnabled !== false;
-  const siteTitle = (info?.siteTitle || "ForwardX").trim() || "ForwardX";
+  const siteTitle = (info?.siteTitle || "MiMiX").trim() || "MiMiX";
 
   const handleRegisterClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (registrationEnabled) return;
@@ -128,16 +129,8 @@ function BuiltInPublicHome() {
       </main>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-6 text-xs text-muted-foreground">
-        <span>ForwardX v{info?.version || "-"}</span>
-        <div className="flex items-center gap-3">
-          <a href={info?.repoUrl || "#"} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-            GitHub
-          </a>
-          <span className="text-muted-foreground/45">|</span>
-          <a href="https://poouo.github.io/Forwardx/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{translateText("使用教程")}</a>
-          <span className="text-muted-foreground/45">|</span>
-          <a href="https://t.me/ForwardX_panel" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{translateText("Telegram 群组")}</a>
-        </div>
+        <span>MiMiX v{info?.version || "-"}</span>
+        <a href={mimixSourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{translateText("MiMiX 源码与许可")}</a>
       </footer>
     </div>
   );

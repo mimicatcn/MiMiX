@@ -2,6 +2,60 @@
 
 [简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md)
 
+## [2.3.311] - 2026-12-19
+
+### Interface
+
+- Smoothed desktop sidebar collapse and expansion with a decelerating curve and synchronized rail, workspace spacer and mobile slide timing.
+- Sidebar labels now shrink and expand continuously, reducing icon jumps and layout flicker.
+- Unified the host, rule and tunnel view switches, and improved responsive rule-form layout, field alignment and accessible labels. The topology view remains hidden.
+- Simplified host-card upgrade status so upgrade details do not crowd the card. The Pearl theme sidebar indicator no longer produces odd shadows around rounded corners.
+
+### Payments
+
+- USDT collection now supports multiple configured networks, including TRON (TRC20), Ethereum (ERC20), BNB Smart Chain (BEP20), Polygon, Solana, Aptos and Plasma. Customers choose an enabled network at checkout, while older single-network configurations remain compatible.
+- USDT direct checkout shows the gateway expiry, QR code, receiving address, exact token amount and copy actions. The transfer panel displays network-specific warnings, and order queries return the selected network, address and token amount.
+
+### Forwarding and permissions
+
+- Administrators can allow per-rule PROXY Protocol send overrides for GOST, Realm and supported tunnel resources. A rule can inherit the resource setting, disable sending, or select PROXY V1 or V2. Pure UDP, unsupported tunnel modes and unauthorized resources disable the option.
+- PROXY Protocol overrides now synchronize across direct rules, forwarding-group members and tunnel runtime state. Stale rule snapshots no longer survive after the resource permission is disabled.
+- Corrected traffic-billing authorization for chained and parallel forwarding-group members. A revoked member is blocked independently without incorrectly disabling usable parallel members. Permission writes are transactional, and affected Agents and tunnel endpoints are refreshed after a grant changes.
+
+### Administration
+
+- The user traffic and permission dialog no longer overwrites existing grants while data is loading. It submits only edited grant sets, blocks saves after a load failure and waits for all updates before closing.
+
+- Versions are panel `2.3.311`, Android / iOS `2.4.27`, Agent `2.2.220`, and ForwardX FXP runtime `2.2.125`.
+
+## [2.3.310] - 2026-12-16
+
+### Before upgrading
+
+- Back up the database and wait for batch jobs to finish. On first startup, the panel removes the retired `zeroCopy` columns from rules and forwarding groups and three `trafficPadding` columns from tunnels. Restore the matching database backup if you roll back the panel.
+- FXP no longer falls back to the legacy handshake. Update the entry, relay and exit nodes of each ForwardX tunnel in the same maintenance window. Agents older than `2.2.187` or with unrecognized versions must upgrade before syncing new configurations.
+
+### Hosts and monitoring
+
+- Service Management → Settings offers raw data (default), lossless, lossy and deep compression. Service probes and host uptime share a 3–90 day retention setting, defaulting to 30 days. Browse history in 30-day pages or pick dates on mobile.
+- All compression modes keep the latest 24 hours raw. Lossless archives preserve each report. Lossy and deep modes summarize stable periods every five minutes and preserve full detail for at least five minutes on each side of timeouts, packet loss, spikes and gaps. Deep compression groups up to four hours per block. Archiving and cleanup run in batches. Merged timestamps and deleted records cannot be recovered.
+- Improved host list queries, entry health checks and batch Agent upgrades. Multi-entry upgrades can wait for the previous entry to recover. The panel shows version confirmation, pending actions and rule readiness. Service recovery reuses unchanged configurations and reduces redundant checks.
+
+### Forwarding and operations
+
+- Standard port forwarding with Realm, Socat, GOST or Nginx supports separate listener and upstream address families. Restricting the listener requires entry Agent `2.2.220` or later. Forwarding stops if the upstream has no matching address.
+- Preview port conflicts per entry during batch edits. Try one rule first and continue after all entries confirm and pass their self-tests. Improved job deduplication, progress recovery and reporting of interrupted tasks.
+- Filter traffic sources by entry, rule or IP family. DDNS now applies TTL-only changes and keeps automatic TTL for proxied Cloudflare records. Added missing English translations for streaming diagnostics.
+- Split backup, integration and personalization settings into focused pages. Added tunnel diagnostics, rule self-tests and traffic map entry points, with mobile map pagination and clearer rule addresses.
+
+### Subscriptions and interface
+
+- Administrators can filter active subscriptions by exhausted account quota. My Subscriptions offers configured traffic add-ons when the quota runs out. Monthly plans can be assigned manually for one year.
+- When removing or replacing plan resources, review the impact on existing rules before saving. Apply changes only to new subscriptions to preserve existing routes. Syncing subscribers does not migrate their rules automatically.
+- Choose off, standard (default) or enhanced animations. Improved globe and flat maps and view selectors. The topology view remains hidden.
+
+- Versions are panel `2.3.310`, Android / iOS `2.4.27`, Agent `2.2.220`, and ForwardX FXP runtime `2.2.125`.
+
 ## [2.3.309] - 2026-12-11
 
 - Redesigned the globe views for hosts, links, and forwarding rules, with improved filtering, positioning, and route display. Speed-test charts update as measurements arrive.
@@ -32,7 +86,7 @@
 ## [2.3.307] - 2026-12-02
 
 - ForwardX V2 adds optional ForwardxWG, which requires Agent `2.2.217` on every node in the tunnel. This release also improves bidirectional TCP forwarding and speed tests on high-latency routes. V2 supports both TCP and UDP link speed tests.
-- Fixed latency probes for chained multi-hop tunnels with fallback exits. Automatic and manual tests cover backup exits on the final hop, and the tunnel shows as reachable when any complete path is healthy. Related [#27](https://github.com/poouo/Forwardx/issues/27).
+- Fixed latency probes for chained multi-hop tunnels with fallback exits. Automatic and manual tests cover backup exits on the final hop, and the tunnel shows as reachable when any complete path is healthy. Related [#27](https://github.com/mimicatcn/MiMiX/issues/27).
 - Plans and metered resources can use dynamic rate limits. The panel temporarily throttles users based on average traffic and restores the original limit when the release conditions are met.
 - Plans can set a payment deadline for online purchases and renewals. Checkout shows the time remaining, and customers can resume payment from their payment history. Check-in reward tiers now use relative weights.
 - The panel retains each host's last metrics snapshot. Offline host cards show the snapshot and its timestamp in a fresh browser, or use placeholders if the older data has already been cleaned up. Public monitoring refreshes and retries automatically.
@@ -52,7 +106,7 @@
 
 ## [2.3.305] - 2026-11-24
 
-- Administrators can enable reverse connections for single-entry, single-exit GOST TLS and ForwardX V2 tunnels. The exit connects to the entry, and forwarding rules keep using entry ports. The tunnel list shows connectivity and reconnection status. Related [#26](https://github.com/poouo/Forwardx/issues/26).
+- Administrators can enable reverse connections for single-entry, single-exit GOST TLS and ForwardX V2 tunnels. The exit connects to the entry, and forwarding rules keep using entry ports. The tunnel list shows connectivity and reconnection status. Related [#26](https://github.com/mimicatcn/MiMiX/issues/26).
 - Media checks improve visitor region detection, DNS unlock hints, and title availability checks. TikTok evaluates region and availability separately, recognizes regional restrictions, and confirms availability when the page returns a public video feed.
 - Payment channels support percentage and fixed fees. Checkout shows the base amount, fee, and total. Wallet recharges credit the original amount.
 - Administrators can search users by username, name, email, note, or ID. Announcements support images from external URLs embedded with Markdown or HTML.
@@ -73,7 +127,7 @@
 
 - Buy multiple periods when purchasing or renewing a plan. Repurchasing the same plan extends the existing subscription, and traffic add-ons can be bought in multiples. Refined subscription cards, plan description previews, and the admin view of user traffic.
 - GOST tunnel forwarding can reuse a shared exit port. Fixed sync failures when the GOST control API was still starting, and restored Guard rate limits for existing rules after Agent upgrades.
-- Fixed failover groups rewriting unrelated rules and triggering false failovers after an individual rule change. The panel waits for the Agent to confirm the new configuration, avoids repeated writes, and promptly reconciles DDNS records left by removed members. Related [#25](https://github.com/poouo/Forwardx/issues/25).
+- Fixed failover groups rewriting unrelated rules and triggering false failovers after an individual rule change. The panel waits for the Agent to confirm the new configuration, avoids repeated writes, and promptly reconciles DDNS records left by removed members. Related [#25](https://github.com/mimicatcn/MiMiX/issues/25).
 - Improved live host traffic updates when configuration sync is busy. Fixed database health indicators during panel migration.
 - Fixed encrypted media-check reporting and stale results briefly appearing when switching hosts. Improved region detection and checks for regional restrictions on AI services.
 - Long announcements can be expanded on the announcements page. Refined host filters and reduced flicker and blurry text during transitions.

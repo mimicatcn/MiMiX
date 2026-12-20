@@ -101,7 +101,7 @@ export function buildAdminReminderDigest(entries: AdminDigestEntry[]) {
     lines.push("");
   }
   lines.push("此邮件由邮箱设置中的「抄送管理员」开关发送。");
-  return { subject: `ForwardX 用户提醒：${summary}`, text: lines.join("\n") };
+  return { subject: `MiMiX 用户提醒：${summary}`, text: lines.join("\n") };
 }
 
 /** 接收邮箱留空时，发给所有已填写邮箱且未停用的管理员账号。 */
@@ -145,8 +145,8 @@ function collectCandidates(config: EmailReminderConfig, users: ReminderUser[], n
           marker: `emailReminder:expiry:${daysLeft}:${user.id}:${day}`,
           adminMarker: `emailReminder:adminExpiry:${daysLeft}:${user.id}:${day}`,
           mail: {
-            subject: "ForwardX 套餐到期提醒",
-            text: `你的 ForwardX 套餐${daysLeft === 0 ? "已到期" : `将在 ${daysLeft} 天内到期`}，请及时续费或联系管理员。`,
+            subject: "MiMiX 套餐到期提醒",
+            text: `你的 MiMiX 套餐${daysLeft === 0 ? "已到期" : `将在 ${daysLeft} 天内到期`}，请及时续费或联系管理员。`,
           },
         });
       }
@@ -162,8 +162,8 @@ function collectCandidates(config: EmailReminderConfig, users: ReminderUser[], n
           marker: `emailReminder:traffic:${user.id}:${day}`,
           adminMarker: `emailReminder:adminTraffic:${user.id}:${day}`,
           mail: {
-            subject: "ForwardX 流量余量提醒",
-            text: `你的 ForwardX 流量剩余约 ${leftPercent}%，请及时续费或联系管理员。`,
+            subject: "MiMiX 流量余量提醒",
+            text: `你的 MiMiX 流量剩余约 ${leftPercent}%，请及时续费或联系管理员。`,
           },
         });
       }

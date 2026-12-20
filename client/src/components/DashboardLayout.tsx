@@ -1,3 +1,4 @@
+import { mimixSourceUrl } from "@/lib/mimix";
 import { getFormatLocale, getLanguage } from "@/i18n";
 import { announcementDateText } from "@/lib/announcementDates";
 import { t as translateText } from "@/i18n";
@@ -399,7 +400,7 @@ function DashboardLayoutContent({
     retry: false,
   });
   const updateAutoCheckReady = !isAdmin || !!publicInfo;
-  const updateAutoCheckEnabled = publicInfo?.updateAutoCheckEnabled !== false;
+  const updateAutoCheckEnabled = false;
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== "hidden");
   useEffect(() => {
     const onVisibility = () => setPageVisible(document.visibilityState !== "hidden");
@@ -471,7 +472,7 @@ function DashboardLayoutContent({
     staleTime: 15000,
   });
   const [cachedBranding] = useState(() => readSiteBranding());
-  const siteTitle = publicInfo ? publicInfo.siteTitle?.trim() || "ForwardX" : cachedBranding.siteTitle;
+  const siteTitle = publicInfo ? publicInfo.siteTitle?.trim() || "MiMiX" : cachedBranding.siteTitle;
   const defaultLogoSrc = resolvedTheme === "dark" ? "/logo-dark.png" : "/logo-light.png";
   const logoSrc = publicInfo?.siteLogoDataUrl || (publicInfo ? defaultLogoSrc : cachedBranding.siteLogoDataUrl);
   const [displayLogoSrc, setDisplayLogoSrc] = useState(logoSrc);
@@ -1187,7 +1188,7 @@ function DashboardLayoutContent({
         startedAt: upgradeJob?.startedAt || (backgroundUpgrade?.startedAt ? new Date(backgroundUpgrade.startedAt).toISOString() : null),
         finishedAt: upgradeJob?.finishedAt || new Date().toISOString(),
         targetVersion: upgradeJob?.targetVersion || backgroundUpgrade?.targetVersion || upgradeStatus?.currentVersion || "",
-        logs: upgradeJob?.logs || ["[ForwardX] Upgrade completed; browser refresh scheduled"],
+        logs: upgradeJob?.logs || ["[MiMiX] Upgrade completed; browser refresh scheduled"],
         error: null,
         mode: upgradeJob?.mode || backgroundUpgrade?.mode || "upgrade",
       };
@@ -1199,7 +1200,7 @@ function DashboardLayoutContent({
       startedAt: new Date(backgroundUpgrade.startedAt).toISOString(),
       finishedAt: null,
       targetVersion: backgroundUpgrade.targetVersion,
-      logs: ["[ForwardX] Starting upgrade in background"],
+      logs: ["[MiMiX] Starting upgrade in background"],
       error: null,
       mode: backgroundUpgrade.mode || "upgrade",
     };
@@ -1319,7 +1320,7 @@ function DashboardLayoutContent({
           ) : (
             <item.icon className={cn("sidebar-nav-icon h-4 w-4", isDesktopCollapsed && "h-[18px] w-[18px]")} />
           )}
-          <span className={cn(isDesktopCollapsed && "sr-only")}>{item.label}</span>
+          <span className="sidebar-nav-label min-w-0">{item.label}</span>
         </SidebarMenuButton>
       </SidebarMenuItem>
     );
@@ -1478,6 +1479,12 @@ function DashboardLayoutContent({
         </PearlSidebarContent>
 
         <SidebarFooter className={cn("mobile-sidebar-footer", isDesktopCollapsed ? "items-center p-1.5" : "p-3")}>
+          <a href={mimixSourceUrl} target="_blank" rel="noopener noreferrer"
+            title={translateText("MiMiX 源码与许可")} aria-label={translateText("MiMiX 源码与许可")}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground">
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!isDesktopCollapsed && <span>{translateText("MiMiX 源码与许可")}</span>}
+          </a>
           {showUpgradeNotice && (
             <button
               type="button"
@@ -1673,37 +1680,6 @@ function DashboardLayoutContent({
             {children}
           </div>
         </main>
-        <footer className="pb-4 text-center text-xs text-muted-foreground">
-          <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <a
-              href={publicInfo?.repoUrl || "https://github.com/poouo/Forwardx"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >{translateText("项目地址")}</a>
-            <span className="text-muted-foreground/45">|</span>
-            <a
-              href="https://poouo.github.io/Forwardx/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >{translateText("使用教程")}</a>
-            <span className="text-muted-foreground/45">|</span>
-            <a
-              href={publicInfo?.telegramBotUrl || "https://t.me/miyin_private_bot"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >{translateText("联系TG")}</a>
-            <span className="text-muted-foreground/45">|</span>
-            <a
-              href="https://t.me/ForwardX_panel"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >{translateText("TG群组")}</a>
-          </div>
-        </footer>
       </SidebarInset>
 
       <Dialog open={showUpgradeDialog} onOpenChange={setShowUpgradeDialog}>
@@ -1715,7 +1691,7 @@ function DashboardLayoutContent({
           <DialogDescription>
             {isPanelRollbackTask
               ? translateText("后台回退，完成后自动重启。")
-              : (isDockerDeployment ? translateText("复制一键脚本后在服务器执行，脚本会重建 ForwardX 容器。") : translateText("后台升级，完成后自动重启。"))}
+              : (isDockerDeployment ? translateText("复制一键脚本后在服务器执行，脚本会重建 MiMiX 容器。") : translateText("后台升级，完成后自动重启。"))}
           </DialogDescription>
           {(() => {
             const job = displayUpgradeJob;

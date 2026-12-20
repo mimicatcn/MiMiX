@@ -8,8 +8,8 @@ const { version } = JSON.parse(readFileSync(new URL("../../package.json", import
 export default defineConfig({
   base,
   lang: "zh-CN",
-  title: "ForwardX",
-  description: "ForwardX 转发管理面板用户教程",
+  title: "MiMiX",
+  description: "MiMiX 转发管理面板用户教程",
   cleanUrls: true,
   lastUpdated: true,
   buildEnd(siteConfig) {
@@ -24,9 +24,9 @@ export default defineConfig({
     ["meta", { name: "referrer", content: "strict-origin-when-cross-origin" }],
   ],
   themeConfig: {
-    siteTitle: `ForwardX v${version}`,
+    siteTitle: `MiMiX v${version}`,
     editLink: {
-      pattern: "https://github.com/poouo/Forwardx/edit/main/docs/:path",
+      pattern: "https://github.com/mimicatcn/MiMiX/edit/main/docs/:path",
       text: "在 GitHub 上改进此页",
     },
     nav: [
@@ -34,7 +34,7 @@ export default defineConfig({
       { text: "部署面板", link: "/guide/deploy-panel" },
       { text: "文档目录", link: "/guide/" },
       { text: "常见问题", link: "/guide/troubleshooting" },
-      { text: "GitHub", link: "https://github.com/poouo/Forwardx" },
+      { text: "GitHub", link: "https://github.com/mimicatcn/MiMiX" },
     ],
     sidebar: [
       {
@@ -153,6 +153,6 @@ export default defineConfig({
         },
       },
     },
-    socialLinks: [{ icon: "github", link: "https://github.com/poouo/Forwardx" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/mimicatcn/MiMiX" }],
   },
 });

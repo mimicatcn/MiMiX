@@ -4,17 +4,18 @@
 
 | 组件 | 版本 |
 | --- | --- |
-| 面板 | 2.3.309 |
-| Android / iOS | 2.4.26 |
-| Agent | 2.2.219 |
-| FXP 运行时 | 2.2.124 |
+| 面板 | 2.3.311 |
+| Android / iOS | 2.4.27 |
+| Agent | 2.2.220 |
+| FXP 运行时 | 2.2.125 |
 
-`2.3.309` 于 2026-12-11 发布，更新地球视图和内置头像，改进 Agent 升级校验、FXP 出口恢复和按量计费。完整记录见 [中文 changelog](https://github.com/poouo/Forwardx/blob/main/CHANGELOG.md) / [English changelog](https://github.com/poouo/Forwardx/blob/main/CHANGELOG.en.md)。
+`2.3.311` 于 2026-12-19 发布，优化侧边栏收起展开动画，补充多网络 USDT 收款和支付提示，增加按规则覆盖 PROXY Protocol 的权限控制，并修正转发组授权与用户权限保存流程。升级前请阅读[升级与备份](./upgrade-backup.md)。完整记录见 [中文 changelog](https://github.com/mimicatcn/MiMiX/blob/main/CHANGELOG.md) / [English changelog](https://github.com/mimicatcn/MiMiX/blob/main/CHANGELOG.en.md)。
 
-表中是仓库源码里的版本号。各平台安装包由 GitHub Actions 分别构建，完成时间有先后，升级前请确认 [GitHub Releases](https://github.com/poouo/Forwardx/releases) 里已经有对应附件。Android 和 iOS 共用一个 App 版本号，与面板、Agent、FXP 的版本号各自独立；iOS 包需要 [自行签名](./mobile-app.md)。
+表中是仓库源码里的版本号。各平台安装包由 GitHub Actions 分别构建，完成时间有先后，升级前请确认 [GitHub Releases](https://github.com/mimicatcn/MiMiX/releases) 里已经有对应附件。Android 和 iOS 共用一个 App 版本号，与面板、Agent、FXP 的版本号各自独立；iOS 包需要 [自行签名](./mobile-app.md)。
 
 ## 需要升级 Agent 的功能
 
+- 限制端口转发的入口监听地址族需要 Agent `2.2.220` 或更高版本。使用 ForwardX 隧道时请在同一维护窗口更新整条链路。
 - Guard 限速接管修复需要升级到 Agent `2.2.218`。
 - 可选的 ForwardxWG 和新版 ForwardX V2 转发及链路测速需要升级到 Agent `2.2.217`。
 - GOST TLS 反向隧道需要入口和出口都使用 Agent `2.2.216` 或更高版本。新版流媒体检测也需要 Agent `2.2.216`。
@@ -69,14 +70,14 @@
 ## 源码、安装包和文档站各自更新
 
 - **源码**：推送到 main 后，镜像、面板包和 APK/IPA 还要等构建完成。
-- **安装包**：以 [GitHub Releases](https://github.com/poouo/Forwardx/releases) 里实际出现的附件为准，各平台完成时间不同。
+- **安装包**：以 [GitHub Releases](https://github.com/mimicatcn/MiMiX/releases) 里实际出现的附件为准，各平台完成时间不同。
 - **文档站**：由 main 分支的 `docs` 目录单独构建和部署，不随面板镜像更新。
 
 文档站左上角显示构建时的面板版本，[构建信息](../build-info.json) 里有版本、提交和构建时间。它们说明的是文档本身，不是你安装的面板。
 
 ## 文档没有更新时
 
-1. 查看 [Docs 工作流](https://github.com/poouo/Forwardx/actions/workflows/docs.yml)，确认最新提交的构建和部署都成功。
+1. 查看 [Docs 工作流](https://github.com/mimicatcn/MiMiX/actions/workflows/docs.yml)，确认最新提交的构建和部署都成功。
 2. 任务还在排队时，网站显示的是上一次部署的内容，清浏览器缓存没有用。
 3. 构建或部署失败时查看对应步骤的日志，并在仓库 Settings → Pages 确认 Source 是 GitHub Actions、github-pages 环境没有卡在审批。
 4. 部署成功后对照构建信息再刷新页面；用了自定义域名、反向代理或 CDN 的，还要清它们的缓存。

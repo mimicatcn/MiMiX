@@ -4,7 +4,7 @@ ForwardX 移动客户端共用面板的页面和 API。首次打开时填写自�
 
 ## 下载与安装
 
-- Android：从 [GitHub Releases](https://github.com/poouo/Forwardx/releases/latest) 下载 APK 并安装。
+- Android：从 [GitHub Releases](https://github.com/mimicatcn/MiMiX/releases/latest) 下载 APK 并安装。
 - iOS / iPadOS 15 及以上：下载 `forwardx-ios-v版本-unsigned.ipa`，自行签名后安装。未签名 IPA 不能直接在普通 iPhone / iPad 上安装，需自备签名证书、描述文件或适用的侧载工具。本项目不提供签名服务，也不发布到 App Store / TestFlight。
 
 IPA 旁提供 `.sha256` 校验文件和签名说明。更换签名身份或 Bundle ID 可能影响覆盖安装、数据保留和本地通知，请遵循所用签名工具的要求。应用内更新检查仅跳转下载页面，不会绕过系统安装或签名限制。

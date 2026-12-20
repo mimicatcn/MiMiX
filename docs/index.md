@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: ForwardX
+  name: MiMiX
   text: 转发管理面板用户教程
   tagline: 部署、配置、升级和排障，按需查找。
   actions:

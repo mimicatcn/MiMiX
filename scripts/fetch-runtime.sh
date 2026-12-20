@@ -23,7 +23,7 @@ mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 DOWNLOAD_TMP="$(mktemp -d "$OUT_DIR/.runtime-download.XXXXXX")"
 trap 'rm -rf -- "$DOWNLOAD_TMP"' EXIT
-BASE_URL="https://github.com/poouo/Forwardx/releases/download/$RELEASE_TAG"
+BASE_URL="https://github.com/mimicatcn/MiMiX/releases/download/$RELEASE_TAG"
 ARTIFACTS=()
 fetch_verified() {
   local file="$1" hash="$2" limit="$3"

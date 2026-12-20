@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE_NAME: ghcr.io/poouo/forwardx
+  IMAGE_NAME: ghcr.io/mimicatcn/mimix
 
 permissions:
   contents: read
@@ -74,11 +74,12 @@ jobs:
           platforms: ${{ matrix.platform }}
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
           labels: |
-            org.opencontainers.image.title=ForwardX
-            org.opencontainers.image.description=ForwardX port forwarding panel
+            org.opencontainers.image.title=MiMiX
+            org.opencontainers.image.description=MiMiX port forwarding panel
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
             org.forwardx.version=${{ needs.prepare.outputs.version }}
           build-args: |
+            VITE_MIMIX_REVISION=${{ github.sha }}
             FORWARDX_VERSION=${{ needs.prepare.outputs.version }}
           cache-from: type=gha,scope=forwardx-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=forwardx-${{ matrix.arch }}

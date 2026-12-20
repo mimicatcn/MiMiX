@@ -13,3 +13,8 @@ udp2raw/third-party
 !.dockerignore
 !THIRD_PARTY_NOTICES.md
 !server/assets/ip2region/NOTICE.md
+!NOTICE.md
+data
+.dev
+*.db*
+.env.*
