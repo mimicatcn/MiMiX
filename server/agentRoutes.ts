@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from "express";
 import * as db from "./db";
-import { AGENT_ASSET_NAME_SET, getOrFetchAgentAssetPath } from "./agentAssets";
+import { AGENT_ASSET_NAME_SET, getBundledAgentChecksumPath, getOrFetchAgentAssetPath } from "./agentAssets";
 import { registerMimicBuildCacheRoutes } from "./mimicBuildCache";
 import { registerAgentDiscoveryRoutes } from "./agentDiscovery";
 import { appendPanelLog } from "./_core/panelLogger";
@@ -570,6 +570,16 @@ agentRouter.get("/api/agent/install.sh", async (req: Request, res: Response) => 
 agentRouter.get("/api/agent/assets/:version/:asset", async (req: Request, res: Response) => {
   const version = String(req.params.version || "").trim().replace(/^v/i, "");
   const asset = String(req.params.asset || "").trim();
+  if (asset === "SHA256SUMS") {
+    const manifest = getBundledAgentChecksumPath(version);
+    if (!manifest) {
+      res.status(404).send("Checksum manifest not available");
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.type("text/plain").sendFile(manifest);
+    return;
+  }
   if (!/^\d+\.\d+\.\d+$/.test(version) || !AGENT_ASSET_NAME_SET.has(asset)) {
     res.status(404).send("Not found");
     return;

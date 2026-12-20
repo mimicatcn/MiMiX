@@ -139,6 +139,20 @@ export function getBundledAgentAssetPath(version: string, asset: string) {
   return null;
 }
 
+export function getBundledAgentChecksumPath(version: string) {
+  const normalized = normalizeVersion(version);
+  if (normalized !== normalizeVersion(APP_VERSION) && normalized !== normalizeVersion(AGENT_VERSION)) {
+    return null;
+  }
+
+  // Only serve the checksum manifest shipped with a build.
+  const bundledPaths = [
+    path.resolve(process.cwd(), "dist", "agent", "SHA256SUMS"),
+    path.resolve(serverDir, "agent", "SHA256SUMS"),
+  ];
+  return bundledPaths.find((candidate) => fs.statSync(candidate, { throwIfNoEntry: false })?.isFile()) ?? null;
+}
+
 async function downloadAgentAssetToCache(version: string, asset: string) {
   const normalized = normalizeVersion(version);
   if (!isSemver(normalized) || !AGENT_ASSET_NAME_SET.has(asset)) return null;
