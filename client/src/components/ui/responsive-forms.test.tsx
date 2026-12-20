@@ -80,12 +80,13 @@ test("host services and SMTP reserve only a compact column for ports", () => {
   assert.match(smtp, /grid-cols-\[minmax\(0,1fr\)_6rem\]/);
 });
 
-test("MiMiX contact links stack on small screens and keep long URLs inside the card", () => {
+test("MiMiX source card has a single localizable link with compact mobile spacing", () => {
   const settings = source("pages/Settings.tsx");
-  const card = settings.slice(settings.indexOf("<GoogleLoginSettingsCard />"));
-  assert.match(card, /grid gap-3 md:grid-cols-3/);
-  assert.match(card, /flex min-w-0 items-center justify-between/);
-  assert.match(card, /truncate font-mono text-xs/);
+  const card = settings.slice(settings.lastIndexOf("<GoogleLoginSettingsCard />"));
+  assert.match(card, /flex min-w-0 items-center gap-3/);
+  assert.match(card, /<ExternalLink className="ml-auto h-4 w-4 shrink-0/);
+  assert.match(card, /href=\{mimixSourceUrl\}[\s\S]*?rel="noopener noreferrer"/);
+  assert.doesNotMatch(card, /contactLinks|md:grid-cols-3|https?:\/\//);
   assert.doesNotMatch(settings, /panel-upgrade|updateAutoCheckMutation|showDockerUpgradeScript/);
 });
 
